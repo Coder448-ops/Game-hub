@@ -11,7 +11,19 @@ The user explicitly approved creating a separate `game-hub` Vercel project. Unre
 - No gameplay server, database service, account service or environment secrets are required. Gameplay and saves remain local after assets load/cache.
 - Vercel HTTPS is needed to obtain/cache the browser app initially; this does not make a fresh uncached device offline-installable.
 
-## Current production deployment — autonomous sphere milestone
+## Current production deployment — global database research update
+
+- Source commit: `e8c40b79c79291464a57d080b8679c587054af43` on the existing working branch.
+- Deployment ID: `dpl_2b9HhKF4bpaK7y7bV9WraSem4vpJ`.
+- Deployment URL: https://game-rauxdp7dh-coder448-ops-projects.vercel.app
+- Existing project/team reused; explicitly requested production target. No unrelated project or domain changes.
+- Fresh local checks: **386/386 unit tests**, TypeScript/build and catalog audit pass, **13/13 production-browser tests (20.1 seconds)**. Offline precache: 26 files, version `3fa269dc0df7`.
+- Scope: nine-franchise shared database schema and progress UI, 70 central records including 20 nonplayable research dossiers. **Zero fully complete profiles; zero cleared portraits.** The 315–405 expansion remains unfinished. Anime Ball's separate admission/gameplay rules remain unchanged.
+- Confirmed **READY / PROMOTED**, `aliasAssigned: true`, `aliasError: null`; production alias https://game-hub-theta-six-97.vercel.app is assigned to this deployment.
+- Production homepage fetched successfully and confirmed the update's “Legacy game prototypes” heading. Vercel build logs confirm 36 modules, 26 precached files and matching cache version `3fa269dc0df7`.
+- This local test evidence and remote homepage check are not a full remote end-to-end or Windows certification.
+
+## Previous production deployment — autonomous sphere milestone
 
 - Confirmed **READY / PROMOTED**, with production alias assigned and no alias error.
 - Application commit: `c23fae40221394f3437afbe4a19cf59789724b2f`.

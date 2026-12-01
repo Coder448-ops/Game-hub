@@ -13,7 +13,7 @@ The nine-franchise content expansion is **not complete**. Tests certify structur
 - Linux Chromium browser suite: **13/13 passing**. Includes the previous sphere/Breakout/offline regressions plus all nine global rows, research-only franchise filtering, no research play/image slots, offline dossier reload and no external image requests.
 - One repeat run exposed a browser-test readiness race: canvas markup can be visible before lazy world/input creation finishes. The setup helper now waits for the input-installed `tabindex` marker before sending keys. The affected Breakout test passed five consecutive repetitions, followed by a full 13/13 pass. No gameplay rules were changed to accommodate the test.
 - Desktop screenshots of the global table and filtered research view inspected. Research-only records remain textual, not generic portraits.
-- No new public deployment performed for this update; the production deployment referenced below remains the previous spherical milestone.
+- User-requested production redeploy completed: commit `e8c40b79c79291464a57d080b8679c587054af43`, deployment `dpl_2b9HhKF4bpaK7y7bV9WraSem4vpJ`, **READY / PROMOTED**, production alias assigned with no error. Public homepage fetched successfully and confirmed the new “Legacy game prototypes” heading. Fresh redeploy gate: 386 unit tests, build/catalog audit, 13 local production-browser tests (20.1 seconds). See [deployment details](DEPLOYMENT.md); this is not a full remote browser run.
 - Still not a Windows disconnected install, full-cast research, visual/canon certification or licensing approval.
 
 ## Prior spherical milestone baseline
