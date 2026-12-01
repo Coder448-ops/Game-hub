@@ -23,19 +23,20 @@ Open the production site once, wait for service-worker activation, then disconne
 ## Available now
 
 - A rebuilt launcher, searchable 50-character roster, searchable 153-technique codex, character selection, pre-match controls, settings/rebinding, favorites, recents, and local records.
-- **Anime Ball development slice:** character-owned techniques plus a homing-ball rally. A successful technique activation or direction double-tap dodge inside the target ring returns the ball and increases its speed. Unreturned balls damage their target. Bot, local 1v1, multiple enemy bots, and bot-v-bot modes.
+- **Anime Ball physics milestone:** choose Gojo or Goku as a spherical character, press READY, and watch both balls act autonomously after a three-second countdown. Matter.js gravity, friction, momentum, rotation, bounce, collisions, bounded walls/ramps/platforms and eight owned techniques. No manual movement/combat after READY. **Only two identities admitted; the requested 210–270 roster is not complete.**
 - **Anime Breakout development slice:** paddle/brick physics, infinite procedural stages, guardian bosses every third stage, seven-rarity global technique drops independent of the chosen character, plus the character's owned active slots.
 - Pause, restart, results, rematch, exit, synthesized audio, localStorage preferences/records, and IndexedDB checkpoints every five seconds and on pause/exit.
-- Four AI decision profiles with shared player/bot health, energy, cooldown and ability ownership rules. Anime Ball bots now manage approaching-ball timing rather than treating the ball as a normal projectile.
-- Fixed 60 Hz simulation, perfect-return rewards and recovery, rally statistics, richer trails/sparks, optional camera impacts and distinct synthesized sound cues.
+- Four fair AI decision profiles; both sides use the same health/resource/cooldown rules. AI difficulty does not add hidden combat-stat advantages.
+- Fixed 60 Hz simulation, a dedicated sphere-only renderer, local circular Gojo/Goku artwork, and locked-aim charge telegraphs. The old humanoid/rally system has been replaced, not tuned.
 - Breakout four-second destruction chains and up-to-5× score multipliers, explosive/armored bricks, boss-shot warnings, stage progress, mouse/touch paddle control and user-configurable global rarity weights in Settings.
 - Two original fan-art sprite sets (Gojo/Goku); other characters currently use labeled stylized vector art. They are not finished bespoke character art.
 
-The catalog contains **50 authored identities and 153 techniques**. Only seven selected profiles have undergone names/ownership reference review. Game-balance adaptations, generated source links, structural validation, and state-change tests are **not full canon verification**.
+The legacy global catalog contains **50 authored identities and 153 techniques**; these are not 50 admitted spherical characters. Only seven selected profiles have undergone names/ownership reference review. Game-balance adaptations, generated source links, structural validation, and state-change tests are **not full canon verification**.
 
 ## Still required
 
-- Remaining 13 distinct games; co-op and expanded local-multiplayer scope.
+- **35–45 unique identities EACH from Jujutsu Kaisen, Death Note, Naruto, Dragon Ball, Demon Slayer and One Piece (210–270 total).** The current two-identity sphere admission gate is a milestone, not a smaller replacement scope. Death Note combat suitability remains under research; no fabricated powers or alias inflation.
+- Remaining 13 distinct games; co-op and expanded local-multiplayer scope outside autonomous Anime Ball.
 - Full source/ownership/mechanics review and recognizable bespoke art/animations for the full roster.
 - Richer individual move behavior and VFX; manual balance and sustained playtesting.
 - Requested Phaser 3 architecture integration (current simulations/rendering use TypeScript and Canvas 2D).
@@ -57,6 +58,6 @@ Latest results and limitations: [docs/TESTING.md](docs/TESTING.md).
 
 Architecture: `src/database`, `src/input`, `src/engine`, `src/games`, `src/platform`, `src/ui`. Game simulations and renderers load on demand; session teardown removes frame loops and input listeners. The launcher UI is currently in `src/main.ts` and needs further modularization.
 
-[Controls](docs/CONTROLS.md) · [Acceptance ledger](docs/REBUILD.md) · [Asset provenance](docs/ASSETS.md) · [Windows checklist](docs/WINDOWS.md)
+[Sphere milestone and roster gate](docs/SPHERICAL-BALL.md) · [Controls](docs/CONTROLS.md) · [Acceptance ledger](docs/REBUILD.md) · [Asset provenance](docs/ASSETS.md) · [Windows checklist](docs/WINDOWS.md)
 
 No accounts, online gameplay, cloud saves, remote fonts, or gameplay APIs. Optional editorial reference links open external pages only when explicitly clicked. This is an unofficial fan project, not an endorsed or licensed franchise crossover. Code licensing does not grant rights to third-party characters or trademarks.

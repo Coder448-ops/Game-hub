@@ -1,6 +1,7 @@
 import './styles/main.css';
 import { dropSettingsMarkup, bindDropSettings } from './ui/DropSettings';
 import { characters, characterById, abilities, franchises, rosterFor } from './database/catalog';
+import { ballCharacters, ballIdentityById, ballMoves, ballRoster } from './database/ballRoster';
 import { adaptationNotice } from './database/references';
 import { rarityColors, rarityWeights } from './database/drops';
 import { games, plannedGames, type Game } from './games/registry';
@@ -139,13 +140,13 @@ function render() {
           ? 'Your favorites, ready for the next round.'
           : 'A smaller library. A deeper fight. Built and tested one game at a time.',
     ) +
-    `${home ? `<section class="featured-layout"><article class="hero"><img class="hero-image" src="./assets/crossover-banner.jpg" alt="Original fan illustration of Satoru Gojo and Goku"/><div class="hero-overlay"></div><div class="hero-content"><span class="featured-label"><i></i> FEATURED MATCHUP <b>GOJO × GOKU</b></span><div class="hero-kicker">DIFFERENT WORLDS. ONE BATTLEGROUND.</div><h2>YOUR FIGHTERS.<br/>THEIR POWERS<span>.</span></h2><p>Blue meets Kamehameha. Create your own rivalry<br/>in a character-driven crossover arena.</p><div class="hero-tags"><span>${icon('swords', 13)} Real techniques</span><span>${icon('users', 13)} Local 1v1</span><span>${icon('bolt', 13)} AI opponents</span></div><div class="hero-actions"><button class="primary" data-launch="anime-ball">${icon('play', 17)} Enter the arena</button><button class="text-button light" data-open-roster>Meet the fighters ${icon('arrow', 16)}</button></div></div><div class="hero-foot"><span>ORIGINAL FAN ART · NOT AN OFFICIAL CROSSOVER</span><div><i></i><i></i><i></i></div></div></article><aside class="quick-panel"><span class="eyebrow">${icon('bolt', 15)} YOUR NEXT RIVALRY</span><h2>A legendary<br/><span>first encounter.</span></h2><p>One keyboard. Two entirely different arsenals.</p><div class="matchup"><div><img src="${portrait(characterById.gojo)}" alt="Gojo original fan portrait"/><strong>GOJO</strong><small>JUJUTSU KAISEN</small></div><span>VS</span><div><img src="${portrait(characterById.goku)}" alt="Goku original fan portrait"/><strong>GOKU</strong><small>DRAGON BALL</small></div></div><button class="quick-play" data-launch="anime-ball">${icon('play', 15)} Build your matchup ${icon('arrow', 15)}</button><div class="quick-note">${icon('shield', 14)} No account. No matchmaking. Just battle.</div></aside></section><section class="feature-strip"><div><span class="feature-icon purple">${icon('users', 21)}</span><span><strong>50 iconic fighters</strong><small>${franchises.length} anime universes</small></span></div><div><span class="feature-icon blue">${icon('bolt', 21)}</span><span><strong>${abilities.length} authored techniques</strong><small>Ownership-linked game adaptations</small></span></div><div><span class="feature-icon pink">${icon('controller', 21)}</span><span><strong>One PC. Real rivals.</strong><small>Independent local controls</small></span></div><div><span class="feature-icon green">${icon('shield', 21)}</span><span><strong>Local, by design</strong><small>No gameplay servers</small></span></div></section>` : ''}
+    `${home ? `<section class="featured-layout"><article class="hero"><img class="hero-image" src="./assets/crossover-banner.jpg" alt="Original fan illustration of Satoru Gojo and Goku"/><div class="hero-overlay"></div><div class="hero-content"><span class="featured-label"><i></i> FEATURED MATCHUP <b>GOJO × GOKU</b></span><div class="hero-kicker">DIFFERENT WORLDS. ONE BATTLEGROUND.</div><h2>YOUR FIGHTERS.<br/>THEIR POWERS<span>.</span></h2><p>Blue meets Kamehameha. Create your own rivalry<br/>in a character-driven crossover arena.</p><div class="hero-tags"><span>${icon('swords', 13)} Real techniques</span><span>${icon('users', 13)} AI vs AI</span><span>${icon('bolt', 13)} AI opponents</span></div><div class="hero-actions"><button class="primary" data-launch="anime-ball">${icon('play', 17)} Enter the arena</button><button class="text-button light" data-open-roster>Meet the fighters ${icon('arrow', 16)}</button></div></div><div class="hero-foot"><span>ORIGINAL FAN ART · NOT AN OFFICIAL CROSSOVER</span><div><i></i><i></i><i></i></div></div></article><aside class="quick-panel"><span class="eyebrow">${icon('bolt', 15)} YOUR NEXT RIVALRY</span><h2>A legendary<br/><span>first encounter.</span></h2><p>Choose your ball. Watch physics meet two different arsenals.</p><div class="matchup"><div><img src="${portrait(characterById.gojo)}" alt="Gojo original fan portrait"/><strong>GOJO</strong><small>JUJUTSU KAISEN</small></div><span>VS</span><div><img src="${portrait(characterById.goku)}" alt="Goku original fan portrait"/><strong>GOKU</strong><small>DRAGON BALL</small></div></div><button class="quick-play" data-launch="anime-ball">${icon('play', 15)} Build your matchup ${icon('arrow', 15)}</button><div class="quick-note">${icon('shield', 14)} No account. No matchmaking. Just battle.</div></aside></section><section class="feature-strip"><div><span class="feature-icon purple">${icon('users', 21)}</span><span><strong>${ballRoster.length} ball identities admitted</strong><small>210–270 target · expansion pending</small></span></div><div><span class="feature-icon blue">${icon('bolt', 21)}</span><span><strong>${abilities.length} authored techniques</strong><small>Ownership-linked game adaptations</small></span></div><div><span class="feature-icon pink">${icon('controller', 21)}</span><span><strong>One PC. Real rivals.</strong><small>Autonomous Anime Ball · solo Breakout</small></span></div><div><span class="feature-icon green">${icon('shield', 21)}</span><span><strong>Local, by design</strong><small>No gameplay servers</small></span></div></section>` : ''}
  <section class="library"><div class="section-heading"><div><div class="eyebrow">${home ? 'THE PLAYABLE COLLECTION' : 'YOUR GAME LIBRARY'}</div><h2>${home ? 'Choose your battlefield' : search ? 'Search results' : 'Ready when you are'} <span>${shown.length}</span></h2></div><button class="text-button" data-page-link="Rebuild Status">Rebuild progress ${icon('arrow', 16)}</button></div><div class="library-toolbar"><div class="tabs">${['All games', 'Fighting', 'Action', 'Arcade'].map((n) => `<button data-genre="${n}" class="${genre === n ? 'selected' : ''}">${n === 'All games' ? icon('grid', 14) : ''}${n}</button>`).join('')}</div><span class="collection-note">${icon('check', 14)} Playable vertical slices · 13 titles pending</span></div><div class="game-grid">${shown.map(gameCard).join('')}${!shown.length ? `<div class="empty"><h3>${page === 'Favorites' ? 'Find your favorites' : 'No matching games'}</h3><p>${page === 'Favorites' ? 'Use the heart on a game to add it here.' : 'Try a different search or browse the roster below.'}</p><button class="secondary" data-page-link="All Games">Browse games</button></div>` : ''}</div></section>${found.length ? `<section class="roster-preview"><div class="section-heading"><h2>Matching fighters <span>${found.length}</span></h2><button class="text-button" data-open-roster>View roster ${icon('arrow', 15)}</button></div><div class="character-grid">${found.slice(0, 10).map(characterCard).join('')}</div></section>` : ''}
  ${home ? `<section class="roster-preview"><div class="section-heading"><div><div class="eyebrow">CHOOSE A SIDE. OR BREAK THE RULES.</div><h2>Legends, across universes <span>50</span></h2></div><button class="text-button" data-open-roster>Explore full roster ${icon('arrow', 16)}</button></div><div class="spotlight-roster">${['gojo', 'goku', 'naruto', 'sukuna', 'luffy', 'ichigo'].map((id) => characterCard(characterById[id])).join('')}</div></section><section class="rebuild-banner"><div class="banner-icon">${icon('shield', 26)}</div><div><span class="eyebrow">GAMEPLAY FIRST. NO EMPTY PROMISES.</span><h3>A new foundation. Not another reskin.</h3><p>Two rebuilt games are available. Thirteen more are awaiting their gameplay acceptance gates.</p></div><button class="secondary" data-page-link="Rebuild Status">See the roadmap ${icon('arrow', 15)}</button></section>` : ''}`;
   bindContent(root);
 }
 function gameCard(g: Game) {
-  return `<article class="game-card" style="--accent:${g.color}"><button class="game-cover ${g.id === 'anime-breakout' ? 'breakout-cover' : ''}" data-launch="${g.id}" aria-label="Play ${g.name}"><img src="./assets/${g.image}" alt="${g.name} original cover illustration"/>${g.id === 'anime-breakout' ? '<div class="cover-bricks">' + Array.from({ length: 28 }, (_, i) => `<i style="--row:${Math.floor(i / 7)}"></i>`).join('') + '</div><div class="cover-ball"></div><div class="cover-paddle"></div>' : ''}<span class="cover-gradient"></span><span class="cover-badge">${g.tag}</span><span class="cover-title"><small>ANIME</small>${g.id === 'anime-ball' ? 'BALL' : 'BREAKOUT'}</span><span class="cover-play">${icon('play', 22)}</span></button><button class="favorite ${saves.data.favorites.includes(g.id) ? 'on' : ''}" data-fav="${g.id}" aria-label="${saves.data.favorites.includes(g.id) ? 'Remove' : 'Add'} ${g.name} ${saves.data.favorites.includes(g.id) ? 'from' : 'to'} favorites">${icon('heart', 17)}</button><div class="game-card-content"><div class="card-name"><h3>${g.name}</h3><span>${icon('users', 13)} ${g.id === 'anime-ball' ? '1–2' : '1'} player${g.id === 'anime-ball' ? 's' : ''}</span></div><p>${g.description}</p><div class="card-bottom"><span><i class="status-dot"></i> ${g.genre}</span><button class="text-button" data-launch="${g.id}">Play now ${icon('arrow', 15)}</button></div></div></article>`;
+  return `<article class="game-card" style="--accent:${g.color}"><button class="game-cover ${g.id === 'anime-breakout' ? 'breakout-cover' : ''}" data-launch="${g.id}" aria-label="Play ${g.name}"><img src="./assets/${g.image}" alt="${g.name} original cover illustration"/>${g.id === 'anime-breakout' ? '<div class="cover-bricks">' + Array.from({ length: 28 }, (_, i) => `<i style="--row:${Math.floor(i / 7)}"></i>`).join('') + '</div><div class="cover-ball"></div><div class="cover-paddle"></div>' : ''}<span class="cover-gradient"></span><span class="cover-badge">${g.tag}</span><span class="cover-title"><small>ANIME</small>${g.id === 'anime-ball' ? 'BALL' : 'BREAKOUT'}</span><span class="cover-play">${icon('play', 22)}</span></button><button class="favorite ${saves.data.favorites.includes(g.id) ? 'on' : ''}" data-fav="${g.id}" aria-label="${saves.data.favorites.includes(g.id) ? 'Remove' : 'Add'} ${g.name} ${saves.data.favorites.includes(g.id) ? 'from' : 'to'} favorites">${icon('heart', 17)}</button><div class="game-card-content"><div class="card-name"><h3>${g.name}</h3><span>${icon('users', 13)} ${g.id === 'anime-ball' ? 'AI vs AI' : '1 player'}</span></div><p>${g.description}</p><div class="card-bottom"><span><i class="status-dot"></i> ${g.genre}</span><button class="text-button" data-launch="${g.id}">Play now ${icon('arrow', 15)}</button></div></div></article>`;
 }
 function characterCard(c: (typeof characters)[number]) {
   return `<button class="character-card" data-character-info="${c.id}" style="--char:${c.appearance.accent}"><div class="character-art"><img loading="lazy" src="${portrait(c)}" alt="${c.name} original fan depiction"/><span>${c.abilities.length} TECHNIQUES</span></div><strong>${c.name}</strong><small>${c.franchise}</small><em class="${c.review === 'checked' ? 'reviewed' : ''}">${c.review === 'checked' ? 'REFERENCE REVIEWED' : 'REFERENCE REVIEW PENDING'}</em></button>`;
@@ -188,9 +189,9 @@ function rosterPage(root: HTMLElement) {
     heading(
       'RECOGNIZABLE FIGHTERS. EXPLICIT OWNERSHIP.',
       'Pick your universe',
-      '50 authored profiles. Seven reference reviews completed; remaining profiles are marked for editorial review.',
+      'Legacy global catalog: 50 profiles for Breakout/codex; only 2 admitted to the new spherical mode. The six-franchise 210–270 target is incomplete.',
     ) +
-    `<div class="filter-bar"><label>${icon('search', 17)}<input type="search" id="roster-search" placeholder="Find a fighter..." value="${esc(rosterSearch)}" aria-label="Search roster"/></label><select id="franchise-filter" aria-label="Filter franchise"><option value="all">All universes</option>${franchises.map((f) => `<option ${franchise === f ? 'selected' : ''}>${f}</option>`).join('')}</select><span>${list.length} FIGHTERS</span></div><p class="editorial-note">${icon('info', 14)} Original fan depictions, not official or licensed promotional artwork. Full sprites are currently available for Gojo and Goku; other fighters use clearly labeled stylized vector art.</p><div class="character-grid">${list.map(characterCard).join('')}</div>`;
+    `<div class="filter-bar"><label>${icon('search', 17)}<input type="search" id="roster-search" placeholder="Find a fighter..." value="${esc(rosterSearch)}" aria-label="Search roster"/></label><select id="franchise-filter" aria-label="Filter franchise"><option value="all">All universes</option>${franchises.map((f) => `<option ${franchise === f ? 'selected' : ''}>${f}</option>`).join('')}</select><span>${list.length} FIGHTERS</span></div><p class="editorial-note">${icon('info', 14)} Original fan depictions, not official or licensed promotional artwork. Anime Ball uses separate authored circular Gojo/Goku designs; the other 48 legacy portraits are not admitted as completed spherical characters.</p><div class="character-grid">${list.map(characterCard).join('')}</div>`;
   bindContent(root);
   root.querySelector<HTMLInputElement>('#roster-search')!.oninput = (e) => {
     rosterSearch = (e.target as HTMLInputElement).value;
@@ -284,7 +285,8 @@ function closeModal() {
 }
 function openSetup(g: Game) {
   setupGame = g;
-  setupMode = 'bot';
+  setupMode = g.id === 'anime-ball' ? 'spectate' : 'bot';
+  if (g.id === 'anime-ball') selection = [ballRoster[0].character, ballRoster[1].character];
   selectedPlayer = 0;
   setupDifficulty = saves.data.settings.difficulty as Difficulty;
   renderSetup();
@@ -294,36 +296,25 @@ function renderSetup() {
   const isBall = g.id === 'anime-ball';
   const c = characterById[selection[selectedPlayer]];
   openModal(
-    `<button class="modal-close icon-button" data-close aria-label="Close setup">${icon('close')}</button><div class="setup-heading"><div><span class="eyebrow">${g.genre.toUpperCase()} / ${g.tag}</span><h2>${g.name}</h2><p>${isBall ? 'Choose two different fighters. Their own techniques. Your battle.' : 'Pick your identity. Every technique stays in the global drop pool.'}</p></div><span class="setup-local">${icon('shield', 15)} SAME PC. NO SERVERS.</span></div><div class="match-settings">${
+    `<button class="modal-close icon-button" data-close aria-label="Close setup">${icon('close')}</button><div class="setup-heading"><div><span class="eyebrow">${g.genre.toUpperCase()} / ${g.tag}</span><h2>${g.name}</h2><p>${isBall ? 'Choose two spherical characters. Press READY; both AIs battle after a 3-second countdown. Physics milestone: 2 admitted identities, not the final roster.' : 'Pick your identity. Every technique stays in the global drop pool.'}</p></div><span class="setup-local">${icon('shield', 15)} SAME PC. NO SERVERS.</span></div><div class="match-settings">${
       isBall
-        ? `<div class="mode-choices">${[
-            ['bot', 'Player vs Bot'],
-            ['local', 'Local 1v1'],
-            ['multibot', 'Multiple Bots'],
-            ['spectate', 'Bot vs Bot'],
-          ]
-            .map(
-              ([id, n]) =>
-                `<button data-mode="${id}" class="${setupMode === id ? 'chosen' : ''}">${icon(id === 'local' ? 'users' : id === 'spectate' ? 'controller' : 'swords', 15)} ${n}</button>`,
-            )
-            .join(
-              '',
-            )}</div><label>AI DIFFICULTY<select id="ai-difficulty" ${setupMode === 'local' ? 'disabled' : ''}>${['Easy', 'Normal', 'Hard', 'Expert'].map((d) => `<option ${setupDifficulty === d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>${setupMode === 'multibot' ? `<label>ENEMY BOTS<select id="bots-count">${[1, 2, 3].map((n) => `<option ${n === setupBots ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : ''}`
+        ? `<span class="mode-tag">AUTONOMOUS BALL BATTLE · AI vs AI</span><label>AI DECISION DIFFICULTY<select id="ai-difficulty">${['Easy', 'Normal', 'Hard', 'Expert'].map((d) => `<option ${setupDifficulty === d ? 'selected' : ''}>${d}</option>`).join('')}</select></label>`
         : '<span class="mode-tag">SINGLE PLAYER · INFINITE STAGES</span><span class="global-pool-note">' +
           icon('bolt', 15) +
           ' ALL ' +
           abilities.length +
           ' TECHNIQUES AVAILABLE TO EVERY CHARACTER</span>'
-    }</div><div class="setup-layout"><div class="roster-picker"><div class="fighter-tabs">${[0, ...(isBall ? [1] : [])].map((p) => `<button data-select-player="${p}" class="${selectedPlayer === p ? 'chosen' : ''}"><span>${p === 0 ? 'PLAYER 1' : setupMode === 'local' ? 'PLAYER 2' : 'OPPONENT'}</span><strong>${characterById[selection[p]].name}</strong>${selectedPlayer === p ? icon('check', 15) : ''}</button>`).join('')}</div><div class="picker-filter"><label>${icon('search', 15)}<input id="picker-search" type="search" placeholder="Find a fighter..." aria-label="Search character selection"/></label><select id="picker-franchise" aria-label="Character selection franchise"><option value="all">All universes</option>${franchises.map((f) => `<option>${f}</option>`).join('')}</select></div><div class="picker-grid" id="picker-grid"></div></div><aside class="fighter-preview" style="--char:${c.appearance.accent}"><div class="preview-art"><img src="${portrait(c)}" alt="${c.name} original fan depiction"/><small>${c.franchise}</small></div><h3>${c.name}</h3><p>${c.style} <span>· ${c.hp} HP</span></p><div class="preview-abilities">${rosterFor(
-      c.id,
+    }</div><div class="setup-layout"><div class="roster-picker"><div class="fighter-tabs">${[0, ...(isBall ? [1] : [])].map((p) => `<button data-select-player="${p}" class="${selectedPlayer === p ? 'chosen' : ''}"><span>${isBall ? (p === 0 ? 'YOUR BALL · AI' : 'RIVAL BALL · AI') : 'PLAYER 1'}</span><strong>${characterById[selection[p]].name}</strong>${selectedPlayer === p ? icon('check', 15) : ''}</button>`).join('')}</div><div class="picker-filter"><label>${icon('search', 15)}<input id="picker-search" type="search" placeholder="Find a fighter..." aria-label="Search character selection"/></label><select id="picker-franchise" aria-label="Character selection franchise"><option value="all">All universes</option>${(isBall ? [...new Set(ballCharacters.map((c) => c.franchise))] : franchises).map((f) => `<option>${f}</option>`).join('')}</select></div><div class="picker-grid" id="picker-grid"></div></div><aside class="fighter-preview" style="--char:${c.appearance.accent}"><div class="preview-art"><img src="${isBall ? ballIdentityById[c.id].sphereArt : portrait(c)}" alt="${c.name} original fan depiction"/><small>${c.franchise}</small></div><h3>${c.name}</h3><p>${c.style} <span>· ${c.hp} HP</span></p><div class="preview-abilities">${(isBall
+      ? ballMoves(c.id)
+      : rosterFor(c.id)
     )
       .map(
         (a, i) =>
-          `<div><kbd>${keyLabel(saves.data.settings.bindings[selectedPlayer].slots[i])}</kbd><span>${effectIcon(a.effect)} ${a.name}</span><small>${a.cooldown}s</small></div>`,
+          `<div><kbd>${isBall ? 'AI' : keyLabel(saves.data.settings.bindings[selectedPlayer].slots[i])}</kbd><span>${effectIcon(a.effect)} ${a.name}</span><small>${a.cooldown}s</small></div>`,
       )
       .join(
         '',
-      )}</div><span class="preview-review">${c.review === 'checked' ? 'Reference reviewed' : 'Reference review pending'} · ${artLabel(c)}</span><button class="text-button" id="fighter-details">Technique details ${icon('external', 12)}</button></aside></div><div class="setup-bottom"><div>${icon('controller', 19)}<p><strong>P1</strong> ${Object.values(saves.data.settings.bindings[0].move).map(keyLabel).join(' ')} + ${saves.data.settings.bindings[0].slots.map(keyLabel).join(' ')} <span> / </span><strong>P2</strong> Arrows + ${saves.data.settings.bindings[1].slots.map(keyLabel).join(' ')}<br/><small>Unused slots stay inactive. Double-tap a direction to dodge.</small></p></div><button class="secondary" id="resume-checkpoint" hidden>Resume checkpoint</button><button class="primary" id="review-controls">Review controls ${icon('arrow', 16)}</button></div>`,
+      )}</div><span class="preview-review">${c.review === 'checked' ? 'Reference reviewed' : 'Reference review pending'} · ${isBall ? 'Authored spherical vector · physics adaptation' : artLabel(c)}</span><button class="text-button" id="fighter-details">Technique details ${icon('external', 12)}</button></aside></div><div class="setup-bottom"><div>${icon('controller', 19)}<p>${isBall ? 'Both balls use autonomous decisions. No movement or combat input after READY.<br/><small>Gravity · friction · momentum · rolling · bounded collisions. Esc pauses.</small>' : 'Move: A / D or mouse / touch. Serve: 1 or click. Number keys activate drops.'}</p></div><button class="secondary" id="resume-checkpoint" hidden>Resume checkpoint</button><button class="primary" id="review-controls">${isBall ? 'Review battle' : 'Review controls'} ${icon('arrow', 16)}</button></div>`,
     'setup-modal',
   );
   renderPicker();
@@ -355,7 +346,12 @@ function renderSetup() {
   document.querySelector('#fighter-details')!.addEventListener('click', () => characterInfo(c.id));
   document.querySelector('#review-controls')!.addEventListener('click', preflight);
   void checkpoints.get(g.id).then((record) => {
-    if (!record || setupGame?.id !== g.id) return;
+    if (
+      !record ||
+      setupGame?.id !== g.id ||
+      (g.id === 'anime-ball' && record.data.model !== 'spherical-autobattle-v1')
+    )
+      return;
     const b = document.querySelector<HTMLButtonElement>('#resume-checkpoint');
     if (b) {
       b.hidden = false;
@@ -380,7 +376,7 @@ function renderPicker() {
   const input = document.querySelector<HTMLInputElement>('#picker-search'),
     filter = document.querySelector<HTMLSelectElement>('#picker-franchise');
   if (!input || !filter) return;
-  const list = characters.filter(
+  const list = (setupGame?.id === 'anime-ball' ? ballCharacters : characters).filter(
     (c) =>
       (filter.value === 'all' || c.franchise === filter.value) &&
       (c.name + ' ' + c.franchise).toLowerCase().includes(input.value.toLowerCase()),
@@ -388,13 +384,16 @@ function renderPicker() {
   document.querySelector('#picker-grid')!.innerHTML = list
     .map(
       (c) =>
-        `<button class="picker-character ${selection[selectedPlayer] === c.id ? 'chosen' : ''} ${selection[1 - selectedPlayer] === c.id && setupGame?.id === 'anime-ball' ? 'other-selected' : ''}" data-pick="${c.id}" style="--char:${c.appearance.accent}" title="${c.name} · ${c.franchise}" ${selection[1 - selectedPlayer] === c.id && setupGame?.id === 'anime-ball' ? 'disabled' : ''}><img src="${portrait(c)}" alt=""/><span>${c.name}</span><small>${c.franchise}</small>${selection[selectedPlayer] === c.id ? '<i>' + icon('check', 11) + '</i>' : ''}</button>`,
+        `<button class="picker-character ${selection[selectedPlayer] === c.id ? 'chosen' : ''}" data-pick="${c.id}" style="--char:${c.appearance.accent}" title="${c.name} · ${c.franchise}"><img src="${setupGame?.id === 'anime-ball' ? ballIdentityById[c.id].sphereArt : portrait(c)}" alt=""/><span>${c.name}</span><small>${c.franchise}</small>${selection[selectedPlayer] === c.id ? '<i>' + icon('check', 11) + '</i>' : ''}</button>`,
     )
     .join('');
   document.querySelectorAll<HTMLElement>('[data-pick]').forEach(
     (b) =>
       (b.onclick = () => {
-        selection[selectedPlayer] = b.dataset.pick!;
+        const next = b.dataset.pick!;
+        if (setupGame?.id === 'anime-ball' && selection[1 - selectedPlayer] === next)
+          selection[1 - selectedPlayer] = selection[selectedPlayer];
+        selection[selectedPlayer] = next;
         renderSetup();
       }),
   );
@@ -412,8 +411,9 @@ function preflight() {
       bots: setupBots,
     },
   };
+  const isBall = g.id === 'anime-ball';
   openModal(
-    `<div class="preflight"><button class="modal-close icon-button" data-close aria-label="Close controls">${icon('close')}</button><span class="eyebrow">BEFORE YOU ENTER THE ARENA</span><h2>Know your moves.</h2><p>Return the homing ball: double-tap a direction or activate an owned technique inside the blue ring. Wait until the gold window for a PERFECT return and +8 energy. Breakout also supports mouse/touch movement and click-to-serve. Each key is one press, one attempt. Cooldowns and energy always apply.</p>${controlsMarkup()}<div class="preflight-note">${icon('info', 16)} Browser / OS shortcuts such as Alt+Tab cannot all be intercepted. Use the desktop app or fullscreen for the best experience. Keyboard rollover depends on your hardware.</div><div class="preflight-actions"><button class="secondary" id="back-setup">Change matchup</button><button class="primary" id="start-match">${icon('play', 17)} ${setupMode === 'spectate' ? 'Watch the match' : 'Enter the arena'}</button></div></div>`,
+    `<div class="preflight"><button class="modal-close icon-button" data-close aria-label="Close controls">${icon('close')}</button><span class="eyebrow">BEFORE YOU ENTER THE ARENA</span><h2>${isBall ? 'Ready. Roll. Battle.' : 'Know your moves.'}</h2><p>${isBall ? 'READY starts a 3-second countdown. Both character balls then act autonomously, rolling, bouncing, colliding and choosing equipped abilities. Keyboard, controller, pointer and HUD combat inputs do not control either ball. Esc pauses. A match ends at a K.O. or 120 seconds (remaining health percentage decides).' : 'Move with A / D, mouse or touch. Click or press 1 to serve. Your number keys activate collected global techniques. Each key is one press, one attempt; cooldowns and energy apply.'}</p>${isBall ? `<p class="editorial-note">Physics milestone: ${ballRoster.length} spherical identities admitted. The requested 35–45 per franchise is NOT complete. These are arcade adaptations, not canon power-scaling.</p>${selection.map((id) => `<h3>${characterById[id].name}</h3><p>${ballIdentityById[id].adaptation}</p>`).join('')}` : controlsMarkup()}<div class="preflight-actions"><button class="secondary" id="back-setup">Change matchup</button><button class="primary" id="start-match">${icon('play', 17)} ${isBall ? 'READY' : 'Enter the arena'}</button></div></div>`,
     'controls-modal',
   );
   document.querySelector('#back-setup')!.addEventListener('click', renderSetup);
@@ -457,7 +457,7 @@ async function startGame(options: SessionOptions, snapshot?: Record<string, unkn
   try {
     const { GameSession } = await import('./games/GameSession');
     document.querySelector('#modal-root')!.innerHTML =
-      `<div class="game-screen"><header class="game-top"><button class="text-button" id="game-exit">${icon('arrow', 15)} Back to hub</button><div><strong>${options.game.name}</strong><span>${options.game.id === 'anime-breakout' ? 'SOLO · GLOBAL DROP POOL' : options.match.mode === 'local' ? 'LOCAL 1V1' : options.match.mode === 'spectate' ? 'BOT VS BOT' : `VS CPU · ${options.match.difficulty.toUpperCase()}`}</span></div><div><button class="icon-button" id="game-fullscreen" aria-label="Fullscreen">${icon('external', 17)}</button><button class="secondary small" id="game-pause">${icon('pause', 14)} Pause <kbd>Esc</kbd></button></div></header><div class="canvas-wrap"><canvas id="game-canvas" aria-label="${options.game.name} gameplay arena"></canvas><div id="game-overlay"></div><div id="game-notice" role="status"></div></div><div class="ability-hud" id="ability-hud"></div><div class="game-bottom"><span>${icon('shield', 14)} No network gameplay · local saves</span><span>Named techniques · balanced game adaptations</span><button class="text-button" id="match-controls">Controls ${icon('controller', 14)}</button></div></div>`;
+      `<div class="game-screen"><header class="game-top"><button class="text-button" id="game-exit">${icon('arrow', 15)} Back to hub</button><div><strong>${options.game.name}</strong><span>${options.game.id === 'anime-breakout' ? 'SOLO · GLOBAL DROP POOL' : `AUTONOMOUS · ${options.match.difficulty.toUpperCase()} AI`}</span></div><div><button class="icon-button" id="game-fullscreen" aria-label="Fullscreen">${icon('external', 17)}</button><button class="secondary small" id="game-pause">${icon('pause', 14)} Pause <kbd>Esc</kbd></button></div></header><div class="canvas-wrap"><canvas id="game-canvas" aria-label="${options.game.name} gameplay arena"></canvas><div id="game-overlay"></div><div id="game-notice" role="status"></div></div><div class="ability-hud" id="ability-hud"></div><div class="game-bottom"><span>${icon('shield', 14)} No network gameplay · local saves</span><span>Named techniques · balanced game adaptations</span><button class="text-button" id="match-controls">Controls ${icon('controller', 14)}</button></div></div>`;
     document.body.classList.add('modal-open', 'in-game');
     const s = await GameSession.create(
       document.querySelector('#game-canvas')!,
@@ -517,7 +517,7 @@ function updateHud() {
           cd: f.cooldowns,
           energy: f.energy,
           player: f.player,
-          dodge: f.statuses.dodgeCd || 0,
+          dodge: 0,
         }))
       : [{ character: w.character, cd: w.cooldowns, energy: w.energy, player: 0, dodge: 0 }];
   const signature = rows.map((r) => `${r.character}:${r.player}`).join(',');
@@ -529,10 +529,10 @@ function updateHud() {
           `<div class="player-slots"><div class="slots-label"><span>${r.player === null ? 'CPU' : `PLAYER ${r.player + 1}`} · ${characterById[r.character].name}</span><small data-energy></small></div><div class="slot-row">${Array.from(
             { length: r.player === 1 ? 7 : 8 },
             (_, i) => {
-              const a = rosterFor(r.character)[i],
+              const a = (r.player === null ? ballMoves(r.character) : rosterFor(r.character))[i],
                 key = saves.data.settings.bindings[r.player === 1 ? 1 : 0].slots[i];
               if (!a)
-                return `<div class="ability-slot inactive"><kbd>${keyLabel(key)}</kbd><span>—</span><small>INACTIVE</small></div>`;
+                return `<div class="ability-slot inactive"><kbd>${r.player === null ? 'AI' : keyLabel(key)}</kbd><span>—</span><small>INACTIVE</small></div>`;
               return `<${r.player === null ? 'div' : 'button'} class="ability-slot" data-hud-slot="${i}" ${r.player !== null ? `data-slot="${i}" data-player="${r.player}" aria-label="${a.name}, player ${r.player + 1}"` : ''} style="--power:${a.color}" title="${a.name}: ${a.description} ${a.cost} energy / ${a.cooldown}s cooldown"><kbd>${r.player === null ? 'AI' : keyLabel(key)}</kbd><span>${effectIcon(a.effect)}</span><small>${a.name}</small><b hidden></b></${r.player === null ? 'div' : 'button'}>`;
             },
           ).join('')}</div></div>`,
@@ -542,10 +542,10 @@ function updateHud() {
   root.querySelectorAll<HTMLElement>('.player-slots').forEach((row, index) => {
     const r = rows[index];
     row.querySelector('[data-energy]')!.textContent =
-      `${Math.floor(r.energy)} ENERGY${'fighters' in w ? ` · DODGE ${r.dodge > 0 ? r.dodge.toFixed(1) + 's' : 'READY'}` : ''}`;
+      `${Math.floor(r.energy)} ENERGY${'fighters' in w ? ' · AUTONOMOUS' : ''}`;
     row.querySelectorAll<HTMLElement>('[data-hud-slot]').forEach((slot) => {
       const i = +slot.dataset.hudSlot!,
-        a = rosterFor(r.character)[i],
+        a = (r.player === null ? ballMoves(r.character) : rosterFor(r.character))[i],
         cd = r.cd[i] || 0;
       slot.classList.toggle('cooling', cd > 0 || r.energy < a.cost);
       slot.style.setProperty('--cooldown', `${(cd / a.cooldown) * 100}%`);
@@ -560,7 +560,7 @@ function clearOverlay() {
 }
 function pauseOverlay(controls = false) {
   document.querySelector('#game-overlay')!.innerHTML =
-    `<div class="game-dialog"><span class="eyebrow">YOUR MATCH IS RIGHT HERE</span><h2>${controls ? 'Know your moves.' : 'Battle paused.'}</h2><p>Take your time. Nothing moves while paused.</p>${controls ? controlsMarkup() : `<div class="pause-summary">${icon('controller', 28)}<div><strong>One press. One technique.</strong><span>Double-tap movement to dodge. Esc to resume.</span></div></div>`}<label class="volume-row">${icon('volume', 17)}<input id="match-volume" type="range" min="0" max="100" value="${saves.data.settings.volume}" aria-label="Match sound volume"/><span>${saves.data.settings.volume}%</span></label><button class="primary" id="resume-match">${icon('play', 16)} Resume match</button><div class="dialog-row"><button class="secondary" id="restart-match">${icon('refresh', 15)} Restart</button><button class="secondary" id="leave-match">Exit to hub</button></div></div>`;
+    `<div class="game-dialog"><span class="eyebrow">YOUR MATCH IS RIGHT HERE</span><h2>${controls ? 'Know your moves.' : 'Battle paused.'}</h2><p>Take your time. Nothing moves while paused.</p>${session?.options.game.id === 'anime-ball' ? '<p>Both balls are AI-controlled. Esc pauses / resumes. Movement and combat controls are disabled.</p>' : controls ? controlsMarkup() : `<div class="pause-summary">${icon('controller', 28)}<div><strong>One press. One technique.</strong><span>Double-tap movement to dodge. Esc to resume.</span></div></div>`}<label class="volume-row">${icon('volume', 17)}<input id="match-volume" type="range" min="0" max="100" value="${saves.data.settings.volume}" aria-label="Match sound volume"/><span>${saves.data.settings.volume}%</span></label><button class="primary" id="resume-match">${icon('play', 16)} Resume match</button><div class="dialog-row"><button class="secondary" id="restart-match">${icon('refresh', 15)} Restart</button><button class="secondary" id="leave-match">Exit to hub</button></div></div>`;
   document.querySelector('#resume-match')!.addEventListener('click', () => session?.toggle());
   document.querySelector('#restart-match')!.addEventListener('click', restart);
   document.querySelector('#leave-match')!.addEventListener('click', confirmExit);
@@ -602,14 +602,11 @@ function endOverlay(won: boolean, title: string) {
       .padStart(
         2,
         '0',
-      )}</strong><span>TIME PLAYED</span></div><div><strong>${'stage' in w ? w.stage : w.bestRally}</strong><span>${'stage' in w ? 'STAGE REACHED' : 'BEST RALLY'}</span></div></div>${
-      'bestRally' in w
+      )}</strong><span>TIME PLAYED</span></div><div><strong>${'stage' in w ? w.stage : w.fighters.reduce((sum, f) => sum + f.casts, 0)}</strong><span>${'stage' in w ? 'STAGE REACHED' : 'AI CASTS'}</span></div></div>${
+      'fighters' in w
         ? `<p class="match-detail-stats">${w.fighters
             .slice(0, 2)
-            .map(
-              (f) =>
-                `${f.name}: ${w.returns[f.id]?.total || 0} returns · ${w.returns[f.id]?.perfect || 0} perfect`,
-            )
+            .map((f) => `${f.name}: ${f.casts} techniques · ${f.impacts} collisions`)
             .join('<br/>')}</p>`
         : `<p class="match-detail-stats">${w.destroyed} bricks destroyed · best chain ${w.bestCombo}</p>`
     }<span class="save-notice">${icon('check', 13)} ${saves.available ? 'Record saved on this device' : 'Storage unavailable; record is temporary'}</span><button class="primary" id="rematch">${icon('refresh', 16)} Run it back</button><div class="dialog-row"><button class="secondary" id="new-matchup">Change matchup</button><button class="secondary" id="end-exit">Back to hub</button></div></div>`;
@@ -755,7 +752,7 @@ function statusPage(root: HTMLElement) {
       'Gameplay before game count',
       'A passing data schema is not canon certification. A browser launch is not a Windows release.',
     ) +
-    `<section class="panel status-summary"><span class="pending-badge">REBUILD IN PROGRESS</span><h2>A new engine, not a renamed library.</h2><p>The old four-fighter system and its generic special attacks have been retired. This build exposes only Anime Ball and Anime Breakout while the next game-specific systems are developed.</p><div class="status-numbers"><div><strong>50</strong><span>AUTHORED FIGHTERS</span></div><div><strong>${abilities.length}</strong><span>NAMED TECHNIQUES</span></div><div><strong>7 / 50</strong><span>REFERENCE REVIEWS</span></div><div><strong>2 / 15</strong><span>PLAYABLE SLICES</span></div></div></section><div class="settings-layout"><section class="panel"><h2>Current acceptance gate</h2><ul class="acceptance-list"><li>${icon('check', 16)} New central character and ability ownership model</li><li>${icon('check', 16)} Exact, rebindable, edge-triggered player input</li><li>${icon('check', 16)} New ability-driven combat and fair AI resource rules</li><li>${icon('check', 16)} Anime Ball vertical slice</li><li>${icon('check', 16)} Breakout global pool and seven rarities</li><li>${icon('clock', 16)} Full reference and artwork review for the roster</li><li>${icon('clock', 16)} Physical controllers and sustained performance QA</li><li>${icon('clock', 16)} Windows packaging and disconnected acceptance</li></ul></section><section class="panel"><h2>Next gameplay gates</h2><p>These are a roadmap, not playable cards or completed games.</p><ol class="planned-list">${plannedGames.map((n) => `<li>${n}<span>PENDING REBUILD</span></li>`).join('')}</ol></section></div>`;
+    `<section class="panel status-summary"><span class="pending-badge">REBUILD IN PROGRESS</span><h2>A new engine, not a renamed library.</h2><p>The humanoid/homing-rally Anime Ball system has been replaced by autonomous rigid-body spheres. Only Gojo/Goku are admitted to this physics milestone. The requested 35–45 unique identities EACH from six franchises (210–270 total) remains incomplete. The legacy 50-character global catalog is not that roster.</p><div class="status-numbers"><div><strong>50</strong><span>AUTHORED FIGHTERS</span></div><div><strong>${abilities.length}</strong><span>NAMED TECHNIQUES</span></div><div><strong>7 / 50</strong><span>REFERENCE REVIEWS</span></div><div><strong>2 / 15</strong><span>PLAYABLE SLICES</span></div></div></section><div class="settings-layout"><section class="panel"><h2>Current acceptance gate</h2><ul class="acceptance-list"><li>${icon('check', 16)} New central character and ability ownership model</li><li>${icon('check', 16)} Exact, rebindable, edge-triggered player input</li><li>${icon('check', 16)} New ability-driven combat and fair AI resource rules</li><li>${icon('check', 16)} Autonomous sphere physics + READY countdown</li><li>${icon('clock', 16)} 210–270 identity canon, kit and sphere-art admission gate</li><li>${icon('check', 16)} Breakout global pool and seven rarities</li><li>${icon('clock', 16)} Full reference and artwork review for the roster</li><li>${icon('clock', 16)} Physical controllers and sustained performance QA</li><li>${icon('clock', 16)} Windows packaging and disconnected acceptance</li></ul></section><section class="panel"><h2>Next gameplay gates</h2><p>These are a roadmap, not playable cards or completed games.</p><ol class="planned-list">${plannedGames.map((n) => `<li>${n}<span>PENDING REBUILD</span></li>`).join('')}</ol></section></div>`;
 }
 function toast(text: string) {
   const el = document.querySelector('#toast')!;

@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AnimeBallWorld } from '../src/games/AnimeBallWorld';
 import { BreakoutGame, type Brick } from '../src/games/BreakoutGame';
 import { emptyFrame } from '../src/input/InputState';
 import { abilities } from '../src/database/catalog';
@@ -23,40 +22,6 @@ test('fixed clock caps background catchup, rejects invalid deltas, and resets', 
   c.advance(0.005);
   c.reset();
   assert.equal(c.advance(0.012), 0);
-});
-test('perfect returns reward actual timing, with return lock against overlapping double bounces', () => {
-  const w = new AnimeBallWorld({
-    characters: ['gojo', 'goku'],
-    mode: 'local',
-    difficulty: 'Normal',
-    bots: 1,
-    seed: 12,
-  });
-  const [a, b] = w.fighters;
-  a.energy = 40;
-  Object.assign(w.rally, { x: a.x + 45, y: a.y, wait: 0, target: a.id });
-  assert.ok(w.parry(a));
-  assert.equal(w.returns[a.id].perfect, 1);
-  assert.equal(a.energy, 48);
-  assert.equal(w.bestRally, 1);
-  b.x = w.rally.x;
-  b.y = w.rally.y;
-  assert.equal(w.parry(b), false);
-  assert.equal(w.rally.chain, 1);
-});
-test('defensive auto-returns are not awarded perfect timing energy', () => {
-  const w = new AnimeBallWorld({
-    characters: ['gojo', 'goku'],
-    mode: 'local',
-    difficulty: 'Normal',
-    bots: 1,
-  });
-  const a = w.fighters[0];
-  a.energy = 30;
-  Object.assign(w.rally, { x: a.x + 30, y: a.y, wait: 0, target: a.id });
-  assert.ok(w.parry(a, true));
-  assert.equal(w.returns[a.id].perfect, 0);
-  assert.equal(a.energy, 30);
 });
 const block = (id: number, x: number, kind: Brick['kind'] = 'normal'): Brick => ({
   id,

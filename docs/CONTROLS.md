@@ -1,6 +1,8 @@
 # Rebuild controls
 
-Supersedes all controls for the retired generic-fighter build.
+Anime Ball is autonomous: select two spherical identities, review the battle and press READY. After the three-second countdown **neither ball accepts movement or combat input**. Esc pauses/resumes. AI status slots are read-only.
+
+The following manual defaults apply to Breakout where relevant and to future manually controlled games, **not to Anime Ball**.
 
 | Action | Player 1 | Player 2 |
 |---|---|---|
@@ -22,9 +24,7 @@ Settings allows explicit rebinding, rejects cross-player conflicts and reserved 
 
 ## Anime Ball
 
-A homing ball targets the fighter marked by a red ring. Inside 130 arena units the ring turns blue. **Double-tap to dodge or successfully activate an owned technique while the ball is in that ring** to return it. Each return increases ball speed. Barrier, reflection and instinct techniques can also protect against the ball while active. An unreturned ball damages its target and resets the serve; fighter techniques can also damage opponents. Last surviving team wins, or the three-minute health-ratio tiebreak determines the winner.
-
-The return is a universal game rule, not a fabricated canon technique or extra ability slot. An evasive dodge has a 1.6-second cooldown; a successful ball return reduces the remaining recovery to 0.6 seconds (0.35 for a perfect return), so a sustained rally is possible. Returning within 65 units awards perfect timing and +8 energy. Automatic defensive returns do not earn that perfect bonus. Character-technique damage in Anime Ball is 40% of the base combat value to keep the ball central, equally for bots and humans. An activation rejected for cooldown, energy or channeling does not return the ball.
+Both balls roll/rotate/bounce using rigid-body physics and autonomous decisions. Four difficulties change AI behavior only. Matches end on K.O. or at 120 battle seconds (health-percentage tiebreak). No local manual-versus-bot or two-manual-player mode is offered here. See [the sphere milestone and roster limitations](SPHERICAL-BALL.md).
 
 ## Anime Breakout
 
@@ -32,10 +32,10 @@ A/D (or your rebound horizontal movement keys) controls the paddle. Press abilit
 
 ## Controller and browser limitations
 
-Standard gamepad left stick moves. A/X/Y/B/LB/RB/LT/RT correspond to slots 1–8. Controllers are assigned by connected-pad order; physical-device behavior and mixed keyboard/controller assignments still require QA. This is not a claim of four-player support.
+For manually controlled modes only: standard gamepad left stick moves. A/X/Y/B/LB/RB/LT/RT correspond to slots 1–8. Controllers are assigned by connected-pad order; physical-device behavior and mixed keyboard/controller assignments still require QA. This is not a claim of four-player support.
 
 The app prevents browser shortcuts where it can. OS shortcuts such as Alt+Tab cannot be blocked; keyboard rollover can prevent some simultaneous chords. Window blur and controller disconnection pause a running match. Hardware acceptance is pending.
 
 ## Saves
 
-Small settings, favorites, recent games and records use localStorage. Full checkpoints use IndexedDB every five seconds and on pause/exit; resume from game setup. Completed matches clear their checkpoint. Settings exports small records as JSON; **import and full checkpoint export are not implemented**. Browser storage can be denied, evicted or cleared. Browser and desktop profiles do not share saves.
+Small settings, favorites, recent games and records use localStorage. Full checkpoints use IndexedDB every five seconds and on pause/exit; resume from game setup. Completed matches clear their checkpoint. New sphere checkpoints are validated separately and include rigid-body position/velocity/rotation; incompatible old rally checkpoints are not offered for Anime Ball. Settings exports small records as JSON; **import and full checkpoint export are not implemented**. Browser storage can be denied, evicted or cleared. Browser and desktop profiles do not share saves.

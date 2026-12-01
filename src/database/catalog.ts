@@ -2370,7 +2370,7 @@ export const abilityDatabase: Record<string, Ability> = {};
 export const characters: Character[] = authored.map((row) => {
   const source =
     row.source ||
-    `https://${row.franchise === jj ? 'jujutsu-kaisen' : row.franchise === db ? 'dragonball' : row.franchise === na ? 'naruto' : row.franchise === op ? 'onepiece' : row.franchise === ds ? 'kimetsu-no-yaiba' : row.franchise === bl ? 'bleach' : { 'One-Punch Man': 'onepunchman', 'Hunter × Hunter': 'hunterxhunter', 'Black Clover': 'blackclover', 'That Time I Got Reincarnated as a Slime': 'tensura', 'Solo Leveling': 'solo-leveling', 'Chainsaw Man': 'chainsaw-man' }[row.franchise]}.fandom.com/wiki/${row.name.replaceAll(' ', '_')}`;
+    `https://${row.franchise === jj ? 'jujutsu-kaisen' : row.franchise === db ? 'dragonball' : row.franchise === na ? 'naruto' : row.franchise === op ? 'onepiece' : row.franchise === ds ? 'kimetsu-no-yaiba' : row.franchise === bl ? 'bleach' : { 'Death Note': 'deathnote', 'One-Punch Man': 'onepunchman', 'Hunter × Hunter': 'hunterxhunter', 'Black Clover': 'blackclover', 'That Time I Got Reincarnated as a Slime': 'tensura', 'Solo Leveling': 'solo-leveling', 'Chainsaw Man': 'chainsaw-man' }[row.franchise]}.fandom.com/wiki/${row.name.replaceAll(' ', '_')}`;
   const ids = row.moves.map(
     ([name, effect, damage, cooldown, cost, rarity, description, options]) => {
       const id = `${row.id}:${slug(name)}`;

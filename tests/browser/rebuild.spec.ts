@@ -12,7 +12,6 @@ test.afterEach(async ({ page }) => {
 });
 async function setup(page: Page, game = 'anime-ball', local = true) {
   await page.locator(`.game-cover[data-launch="${game}"]`).click();
-  if (game === 'anime-ball' && local) await page.locator('[data-mode="local"]').click();
   await page.locator('#review-controls').click();
   await page.locator('#start-match').click();
   await expect(page.locator('#game-canvas')).toBeVisible();
@@ -60,26 +59,31 @@ test('launcher, roster filters, technique details and favorites', async ({ page 
   await expect(page.locator('.codex-card .owner')).toContainText(['Goku', 'Cell']);
 });
 
-test('simultaneous independent keyboard players, held-key cooldown and pause', async ({ page }) => {
-  await setup(page);
+test('READY countdown, autonomous spheres, ignored manual combat and pause', async ({ page }) => {
+  await page.locator('.game-cover[data-launch="anime-ball"]').click();
+  await expect(page.locator('[data-mode="local"]')).toHaveCount(0);
+  await expect(page.locator('.picker-character')).toHaveCount(2);
+  await expect(page.locator('.fighter-preview img')).toHaveAttribute('src', /spheres\/gojo.svg/);
+  await page.locator('#review-controls').click();
+  await expect(page.locator('#start-match')).toHaveText(/READY/);
+  await page.locator('#start-match').click();
+  await expect(page.locator('#game-canvas')).toBeVisible();
+  await expect(page.locator('#ability-hud button')).toHaveCount(0);
   await page.keyboard.down('d');
-  await page.keyboard.down('ArrowLeft');
-  await page.waitForTimeout(220);
-  await page.keyboard.up('d');
-  await page.keyboard.up('ArrowLeft');
   await page.keyboard.down('1');
-  await page.keyboard.down('Shift');
-  await page.waitForTimeout(450);
+  await page.keyboard.down('ArrowLeft');
+  await page.waitForTimeout(4200);
+  await page.keyboard.up('d');
   await page.keyboard.up('1');
-  await page.keyboard.up('Shift');
+  await page.keyboard.up('ArrowLeft');
   const record = await pausedRecord(page);
-  const [p1, p2] = record.data.fighters;
-  expect(p1.x).toBeGreaterThan(300);
-  expect(p2.x).toBeLessThan(780);
-  expect(p1.cooldowns[0]).toBeGreaterThan(0);
-  expect(p2.cooldowns[0]).toBeGreaterThan(0);
-  expect(p1.energy).toBeLessThan(100);
-  expect(p2.energy).toBeLessThan(100);
+  expect(record.data.model).toBe('spherical-autobattle-v1');
+  expect(record.data.phase).toBe('playing');
+  expect(
+    record.data.fighters.every((f: any) => f.player === null && f.radius === 34 && f.casts > 0),
+  ).toBe(true);
+  expect(record.data.fighters[0].position.x).not.toBe(240);
+  expect(record.data.fighters[1].position.x).not.toBe(880);
   const time = record.data.time;
   await page.waitForTimeout(300);
   expect((await checkpoint(page)).data.time).toBe(time);
@@ -89,10 +93,11 @@ test('simultaneous independent keyboard players, held-key cooldown and pause', a
   await expect.poll(async () => (await checkpoint(page)).data.time).toBeGreaterThan(time);
 });
 
-test('pause restart, checkpoint resume and exit preserve an actual rally', async ({ page }) => {
+test('pause restart, checkpoint resume and exit preserve sphere physics', async ({ page }) => {
   await setup(page);
   const record = await pausedRecord(page);
-  expect(record.data.rally).toBeTruthy();
+  expect(record.data.model).toBe('spherical-autobattle-v1');
+  expect(record.data.fighters[0].position).toBeTruthy();
   await page.locator('#leave-match').click();
   await page.locator('#confirm-exit').click();
   await page.locator('.game-cover[data-launch="anime-ball"]').click();
@@ -115,6 +120,8 @@ test('persisted end-state reaches results, saves one record and rematches cleanl
   await page.locator('#leave-match').click();
   await page.locator('#confirm-exit').click();
   await page.evaluate(async (record) => {
+    record.data.phase = 'playing';
+    record.data.countdown = 0;
     record.data.fighters[1].hp = 0;
     record.data.fighters[1].dead = true;
     const db = await new Promise<IDBDatabase>((resolve) => {
@@ -130,7 +137,7 @@ test('persisted end-state reaches results, saves one record and rematches cleanl
   }, record);
   await page.locator('.game-cover[data-launch="anime-ball"]').click();
   await page.locator('#resume-checkpoint').click();
-  await expect(page.locator('.result h2')).toHaveText('PLAYER 1 WINS');
+  await expect(page.locator('.result h2')).toHaveText('SATORU GOJO WINS');
   const matches = await page.evaluate(
     () => JSON.parse(localStorage.getItem('nexus-rebuild-v2')!).records['anime-ball'].matches,
   );
@@ -192,6 +199,15 @@ test('offline precache launches both games without previously visiting either', 
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator('.game-card')).toHaveCount(2);
+  const sphereAssets = await page.evaluate(async () =>
+    Promise.all(
+      ['gojo', 'goku'].map(async (id) => {
+        const r = await fetch(`./assets/spheres/${id}.svg`);
+        return r.ok && (await r.text()).includes('<clipPath');
+      }),
+    ),
+  );
+  expect(sphereAssets).toEqual([true, true]);
   await setup(page);
   await pausedRecord(page);
   await page.locator('#leave-match').click();
@@ -245,7 +261,8 @@ test('mouse paddle movement and clicking to serve are real gameplay inputs', asy
 });
 
 test('HUD focus survives timer updates instead of rebuilding ability buttons', async ({ page }) => {
-  await setup(page);
+  await setup(page, 'anime-breakout');
+  await page.keyboard.press('1'); // Serve before testing active-slot cooldown.
   const first = page.locator('[data-slot="0"][data-player="0"]');
   await first.focus();
   await page.waitForTimeout(250);
@@ -253,4 +270,20 @@ test('HUD focus survives timer updates instead of rebuilding ability buttons', a
   await page.keyboard.press('1');
   await expect(first).toHaveClass(/cooling/);
   await expect(first).toBeFocused();
+});
+
+test('either admitted character can be chosen as your ball without duplicate identities', async ({
+  page,
+}) => {
+  await page.locator('.game-cover[data-launch="anime-ball"]').click();
+  await page.locator('[data-pick="goku"]').click();
+  await expect(page.locator('[data-select-player="0"]')).toContainText('Goku');
+  await expect(page.locator('[data-select-player="1"]')).toContainText('Satoru Gojo');
+  await expect(page.locator('.fighter-preview img')).toHaveAttribute('src', /spheres\/goku.svg/);
+  await expect(page.locator('.preview-abilities')).toContainText('Spirit Bomb');
+  await expect(page.locator('.preview-abilities')).not.toContainText('Instant Transmission');
+  await page.locator('#review-controls').click();
+  await page.locator('#start-match').click();
+  const record = await pausedRecord(page);
+  expect(record.data.fighters.map((f: any) => f.character)).toEqual(['goku', 'gojo']);
 });

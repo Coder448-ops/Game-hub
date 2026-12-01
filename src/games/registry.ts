@@ -13,13 +13,13 @@ export const games: Game[] = [
   {
     id: 'anime-ball',
     name: 'Anime Ball',
-    genre: 'Arena / Fighting',
-    tag: 'CHARACTER-DRIVEN COMBAT',
+    genre: 'Physics / Action',
+    tag: 'AUTONOMOUS PHYSICS LAB',
     description:
-      'Different worlds. Real rivalries. Bring your fighter’s own techniques to a homing-ball rally arena. Time a dodge or technique to return the ball.',
+      'Choose a spherical character, press READY and watch two autonomous balls roll, bounce and use owned techniques. Two-identity physics milestone; full roster pending.',
     image: 'crossover-banner.jpg',
     color: '#ae8af5',
-    modes: ['Player vs Bot', 'Local 1v1', 'Player vs Multiple Bots', 'Bot vs Bot'],
+    modes: ['Autonomous AI vs AI'],
   },
   {
     id: 'anime-breakout',

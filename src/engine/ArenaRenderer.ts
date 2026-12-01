@@ -3,7 +3,6 @@ import { sparks, MotionTrails } from './CanvasFX';
 import { saves } from '../platform/SaveStore';
 import { WIDTH, HEIGHT } from './math';
 import type { CombatWorld } from './CombatWorld';
-import type { AnimeBallWorld } from '../games/AnimeBallWorld';
 import type { Fighter } from './types';
 export class ArenaRenderer {
   ctx: CanvasRenderingContext2D;
@@ -180,86 +179,6 @@ export class ArenaRenderer {
       if (saves.data.settings.effects && ['hit', 'explosion', 'ring', 'ko'].includes(v.kind))
         sparks(c, v.x, v.y, Math.min(125, v.radius), v.color, t, v.kind === 'ko' ? 28 : 14);
       if (v.text) this.text(v.text, v.x, v.y - 30 - t * 40, 17, '#fff', 'center');
-    }
-    const rally = (w as Partial<AnimeBallWorld>).rally;
-    if (rally) {
-      const target = w.actor(rally.target);
-      c.save();
-      if (saves.data.settings.effects)
-        this.trails.draw(
-          c,
-          0,
-          rally.x,
-          rally.y,
-          w.time,
-          rally.chain >= 5 ? '#ffdb8b' : '#f3a6cb',
-          15,
-        );
-      if (target && !target.dead) {
-        const active = rally.wait <= 0,
-          near = active && Math.hypot(target.x - rally.x, target.y - rally.y) < 130;
-        const gap = Math.hypot(target.x - rally.x, target.y - rally.y);
-        c.strokeStyle = near ? (gap <= 65 ? '#ffdf95' : '#9ee9ef') : '#ff9cae88';
-        c.lineWidth = near ? 3 : 1;
-        c.setLineDash([7, 5]);
-        c.beginPath();
-        c.arc(target.x, target.y, 130, 0, Math.PI * 2);
-        c.stroke();
-        c.setLineDash([]);
-        c.lineWidth = 4;
-        c.beginPath();
-        c.arc(
-          target.x,
-          target.y,
-          43,
-          -Math.PI / 2,
-          -Math.PI / 2 + Math.PI * 2 * Math.max(0, 1 - gap / 400),
-        );
-        c.stroke();
-        if (near) {
-          c.globalAlpha = 0.12;
-          c.beginPath();
-          c.arc(target.x, target.y, 130, 0, Math.PI * 2);
-          c.fillStyle = gap <= 65 ? '#ffdf95' : '#9ee9ef';
-          c.fill();
-          c.globalAlpha = 1;
-        }
-        this.text(
-          near
-            ? gap <= 65
-              ? 'PERFECT WINDOW · +8 ENERGY'
-              : 'RETURN NOW: DODGE / TECHNIQUE'
-            : 'BALL TARGET',
-          target.x,
-          target.y + 58,
-          9,
-          near ? '#9ee9ef' : '#ff9cae',
-          'center',
-        );
-      }
-      c.strokeStyle = '#ffb7cd88';
-      c.lineWidth = 9;
-      c.beginPath();
-      c.moveTo(rally.x - rally.vx * 0.06, rally.y - rally.vy * 0.06);
-      c.lineTo(rally.x, rally.y);
-      c.stroke();
-      c.shadowColor = '#ff8fbc';
-      c.shadowBlur = 24;
-      c.fillStyle = '#fff0fa';
-      c.beginPath();
-      c.arc(rally.x, rally.y, 11, 0, Math.PI * 2);
-      c.fill();
-      c.restore();
-      this.text(
-        rally.wait > 0
-          ? `SERVE IN ${rally.wait.toFixed(1)}s`
-          : `RALLY ×${rally.chain} · ${rally.speed} SPEED · BEST ${(w as AnimeBallWorld).bestRally}`,
-        560,
-        103,
-        10,
-        '#e7aeca',
-        'center',
-      );
     }
     c.restore();
     const count = w.fighters.length;

@@ -2,6 +2,14 @@
 
 The previous implementation is superseded. Its earlier QA results do not certify the new build.
 
+## Current highest-priority correction
+
+Anime Ball now uses two autonomous circular rigid bodies, a READY countdown and sphere-only artwork/rendering. No manual movement/combat, humanoid locomotion, homing rally ball or parries. Matter.js handles gravity, friction, angular momentum and bounded contacts. **Only Gojo/Goku are admitted; this is not final game or roster acceptance.**
+
+The required roster remains 35–45 unique identities **per each** of JJK, Death Note, Naruto, Dragon Ball, Demon Slayer and One Piece (210–270 total). The legacy 50-character catalog must not be confused with that requirement. No invented powers, transformations/aliases as duplicate people, or continuity inflation to meet counts. Full cast/suitability research is incomplete.
+
+[Current implementation, exact per-franchise shortfalls, ability adaptations and research gate](SPHERICAL-BALL.md). [Current test evidence](TESTING.md). The old rally-specific notes below are retained only as history; they do not describe the current mode.
+
 ## Audit
 - Four invented fighters instead of the requested anime roster.
 - Generic attack / radial special / radial ultimate reused across fighters.
@@ -14,7 +22,7 @@ The previous implementation is superseded. Its earlier QA results do not certify
 ## Current acceptance gate
 Rebuild the data, exact input, simulation and tests from a clean source tree. Complete a vertical slice with Anime Ball and Anime Breakout before enabling the other thirteen titles. Keep reference review, art readiness, automated coverage, hardware QA and Windows verification separate. Never convert structural validation into a claim of canon verification.
 
-## Current implementation gate (2026-12-01)
+## Superseded rally milestone (historical, NOT current Anime Ball acceptance)
 
 - New source tree: database, independent input, combat/bot simulation, Anime Ball rally subclass, Breakout simulation, Canvas renderers, session lifecycle, launcher, selection, controls, settings and local persistence.
 - 50 authored identities / **153 techniques** (the earlier 152 count was incorrect; catalog introspection confirms 153).
@@ -35,7 +43,7 @@ Rebuild the data, exact input, simulation and tests from a clean source tree. Co
 6. Validate expanded local competitive/co-op and physical input hardware.
 7. Package on Windows and run clean installed first launch with the network disconnected; only then discuss release readiness.
 
-## Gameplay refinement pass
+## Superseded rally refinement pass (historical)
 - Fixed-step simulation, ball-aware bot decisions, perfect timing/recovery, return statistics, overlap-return lock.
 - Breakout combo scoring, explosive/armored bricks, boss telegraphs, pointer controls and configurable global odds.
 - Persistent HUD controls rather than rebuilding focused buttons; improved label readability, effects preference and local audio cues.

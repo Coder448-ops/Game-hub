@@ -1,4 +1,5 @@
 export type Franchise =
+  | 'Death Note'
   | 'Jujutsu Kaisen'
   | 'Dragon Ball'
   | 'Naruto'

@@ -7,7 +7,6 @@ import { BrowserInput } from '../input/BrowserInput';
 import { saves } from '../platform/SaveStore';
 import { checkpoints } from '../platform/Checkpoints';
 import { sound } from '../platform/Sound';
-import { AnimeBallBrain } from './AnimeBallBrain';
 export type World = AnimeBallWorld | BreakoutGame;
 export interface SessionOptions {
   game: Game;
@@ -60,20 +59,13 @@ export class GameSession {
   ) {
     let world: World, render: () => void;
     if (options.game.id === 'anime-ball') {
-      const [{ AnimeBallWorld }, { ArenaRenderer }] = await Promise.all([
+      const [{ AnimeBallWorld }, { AnimeBallRenderer }] = await Promise.all([
         import('./AnimeBallWorld'),
-        import('../engine/ArenaRenderer'),
+        import('./AnimeBallRenderer'),
       ]);
       const w = new AnimeBallWorld(options.match);
-      if (snapshot) {
-        Object.assign(w, snapshot);
-        w.brains = new Map(
-          w.fighters
-            .filter((f) => f.player === null)
-            .map((f) => [f.id, new AnimeBallBrain(w.config.difficulty)]),
-        );
-      }
-      const renderer = new ArenaRenderer(canvas);
+      if (snapshot) w.restore(snapshot);
+      const renderer = new AnimeBallRenderer(canvas);
       world = w;
       render = () => renderer.render(w);
     } else {
@@ -109,9 +101,7 @@ export class GameSession {
         for (const e of this.world.events) {
           if (e.type === 'cast') sound.play('cast', e.ability!.color);
           if (e.type === 'hit') sound.play('hit');
-          if (e.type === 'return') sound.play(e.amount === 2 ? 'perfect' : 'return');
-          if (e.type === 'rejected' && this.world.actor(e.actor!)?.player === 0)
-            this.cb.notice(e.reason!);
+          if (e.type === 'bounce') sound.play('bounce');
         }
       } else {
         this.world.update(this.clock.step, controls.get(0)!);
@@ -133,23 +123,12 @@ export class GameSession {
       }
       if (this.world.phase === 'ended') {
         this.finished = true;
-        const won =
-          'fighters' in this.world
-            ? this.world.config.mode !== 'spectate' &&
-              this.world.winner !== null &&
-              (this.world.config.mode === 'local' || this.world.winner === 0)
-            : false;
+        const won = 'fighters' in this.world && this.world.winner === 0;
         const title =
           'fighters' in this.world
             ? this.world.winner === null
-              ? 'DOUBLE K.O.'
-              : this.world.config.mode === 'local'
-                ? `PLAYER ${this.world.winner + 1} WINS`
-                : this.world.config.mode === 'spectate'
-                  ? `TEAM ${(this.world.winner ?? 0) + 1} WINS`
-                  : won
-                    ? 'VICTORY'
-                    : 'DEFEAT'
+              ? 'DRAW'
+              : `${this.world.fighters[this.world.winner].name.toUpperCase()} WINS`
             : 'RUN COMPLETE';
         saves.result(
           this.options.game.id,
@@ -171,7 +150,7 @@ export class GameSession {
     this.frame = requestAnimationFrame(this.loop);
   };
   cast(player: number, slot: number) {
-    if (this.paused || this.finished) return;
+    if (this.paused || this.finished || 'fighters' in this.world) return;
     const slots = this.queued.get(player) || new Set<number>();
     slots.add(slot);
     this.queued.set(player, slots);
@@ -192,6 +171,7 @@ export class GameSession {
     this.stopped = true;
     cancelAnimationFrame(this.frame);
     this.input.destroy();
+    if ('fighters' in this.world) this.world.destroy();
     window.removeEventListener('blur', this.blur);
     window.removeEventListener('gamepaddisconnected', this.blur);
   }

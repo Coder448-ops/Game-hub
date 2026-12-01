@@ -1,79 +1,79 @@
-# Rebuild test report — 2026-12-01
+# Current test report — 2026-12-01
 
-The former 32-simulation / 19-browser-test report applied to the retired implementation. It is not evidence for this rebuild.
+This report applies to the **autonomous spherical Anime Ball milestone**, not the retired humanoid/homing-rally implementation. The former 365-unit / 11-browser gate is historical and does not certify the new mechanics.
 
-## Executed on the rebuilt source
+## Executed on current source
 
-- `npm test`: **365 tests, 365 pass, 0 fail** (latest run: 1838.07142 ms).
-- `npm run build`: **pass**, including strict `tsc --noEmit`, Vite and production precache generation.
-- `npm run test:e2e`: **11 tests, 11 pass** (16.1 seconds on the final source build).
-- Local browser environment: Linux headless Chromium from `@sparticuz/chromium`, software rendering with `--disable-gpu`; not Windows or a physical GPU benchmark.
+- `npm test`: **377 tests, 377 pass, 0 fail** (2412.310229 ms).
+- `npm run build`: **pass**; strict TypeScript, Vite, 32 modules, production offline precache (26 files, version `145d5b522202`).
+- `npm run test:e2e`: **12 tests, 12 pass** (18.8 seconds).
+- `git diff --check`: pass.
+- `npm audit --omit=dev`: zero reported production dependency vulnerabilities at the time checked. Installation still reported six moderate development-tool dependency advisories; this is not a claim of a clean full dependency audit.
+- Browser: Linux headless Chromium from `@sparticuz/chromium`, `--disable-gpu`; **not** Windows, a physical GPU benchmark, or subjective human playtesting.
 
-Sandbox command used (browser executable and shared libraries are ephemeral, not checked-in dependencies):
+Sandbox browser command (ephemeral executable/libraries are not checked in):
 
 ```sh
 LD_LIBRARY_PATH=/tmp/nexus-browser-libs/lib BROWSER_PATH=/tmp/chromium npm run test:e2e
 ```
 
-On a normal machine, install Playwright Chromium and its OS dependencies before `npm run test:e2e`. The config starts a production preview on port 4177; build first. `TEST_URL` can override the test target, but test a current production build, not a stale server.
+Logs: `.arena/sphere-tests.log` and `.arena/sphere-browser.log` (scratch output, not distributed product files).
 
-## Unit/simulation coverage
+## New sphere-mode simulation coverage
 
-- 50-character database shape, ownership, slots, seven rarity weights and global drop reachability.
-- 153 authored techniques exercised in combat and Breakout adapters for actual simulation state changes.
-- Exact P1/P2 defaults, independent input chords, edge/held-key behavior, aliases, rebinding validation, direction double-tap.
-- Damage/cooldown/resource/hit detection basics, defensive behavior, AI match completion.
-- Anime Ball rally: timed technique/dodge returns, speed increase, invalid return rejection, ball damage/reset, K.O./results, defensive returns and four bot difficulty completions.
-- Breakout: brick contact, ordinary bounce versus piercing, stage/boss progression, failure and bounded effects.
-- Malformed save recovery, persisted valid settings/records and storage-denial tolerance.
+- READY countdown leaves positions fixed; starts AI vs AI even when an obsolete caller supplies manual-mode configuration.
+- Identical seeded runs with and without manual movement/dodge/ability frames produce identical serialized simulation states.
+- Gravity, floor bounce, contact-generated rotation, free-motion friction, circular-body invariants, and sphere/sphere momentum exchange and damage.
+- All four AI difficulties: both balls cast, resources remain bounded, no combat-stat boost, no escape, no large position jumps, no stationary stall over five seconds in those seeded matches, and eventual K.O./time-limit completion.
+- Both admitted identities on either side, including additional seeded runs.
+- All eight equipped techniques: attraction force; repulsion force/damage; charged line-hit and locked-aim evasion; traveling Spirit Bomb contact damage; barrier/instinct damage prevention while contacts still resolve; Void interruption while bodies remain spherical.
+- Owned moves only, cooldown/energy/invalid-slot rejection, no equipped teleport technique.
+- Local identity-specific circular SVG assets exist; reference ownership and admission rows resolve. **Asset structure does not prove subjective recognizability or finished animation quality.**
+- Cycle-free checkpoint serialization, velocity/rotation restoration, legacy-rally rejection, atomic malformed-checkpoint rejection, and physics-body/listener cleanup.
+- Invalid/duplicate/unadmitted identities and invalid seeds cannot launch.
 
-**State-change coverage does not establish that all 153 effects are faithful, individually distinct, balanced or visually correct.** Only seven profiles have selected-name/ownership reference review.
+Removed tests that asserted the expressly rejected manual-parry/rally mechanics; they were replaced rather than retained as proof of the corrected game.
 
-## Browser coverage
+## Preserved unrelated coverage
 
-1. Two launchable games, favorites, 50-character roster filter, profile techniques and codex owner search. Kamehameha correctly appears for Goku and Cell.
-2. Simultaneous P1/P2 movement and casting, cooldown/resource enforcement and paused time.
-3. Pause/restart, checkpoint restoration, preserved rally and exit.
-4. Result screen, one saved record, cleared checkpoint and clean rematch. **This test injects a valid terminal fighter state into a previously captured checkpoint to reach results deterministically; it is not an unassisted full browser match.**
-5. Breakout serve, paddle movement, owned barrier and checkpoint resume.
-6. Conflicting/valid rebinding, persistence and exact-default restoration.
-7. Fresh-context production precache, browser network disabled, reload, launch both games without previously opening their game chunks.
-8. Mobile navigation/setup at 390×844 with no document horizontal overflow. Mobile is a layout check, not touch-gameplay acceptance.
+- Legacy catalog ownership, identity uniqueness, seven global drop rarities and odds validation.
+- Manual-input edge/hold/release/rebinding and independent-player infrastructure for applicable other games. These tests do not imply Anime Ball has manual controls.
+- Shared manual-combat tests remain infrastructure regressions, not certification of another launchable game.
+- Breakout physics, lives, ordinary/piercing brick contacts, procedural stages, bosses, global technique adapters, chain scoring/expiry, bounded explosions, serve gating, pointer rails and speed limits.
+- Settings/records malformed-storage recovery and storage-denial handling.
+- Fixed scheduler equal tick counts at 30/60/144 Hz: a scheduling invariant, **not** a measured 60 FPS guarantee.
 
-Every browser test collects uncaught page errors and expects none. Offline acceptance here means Playwright's browser-offline mode after initial production caching, **not disconnected first installation or Windows packaged execution**.
+## Production-build browser coverage
+
+1. Launcher/favorites, legacy global roster filters and codex technique ownership.
+2. Sphere selection, READY/countdown, both AI actors moving/casting, read-only HUD, ignored manual movement/combat and paused time.
+3. Sphere checkpoint resume, restart and exit.
+4. Results, exactly one saved result, checkpoint removal and clean rematch. **Injects a terminal actor state into a real checkpoint; not an unassisted full browser match.**
+5. Preserved Breakout launch, manual paddle, owned barrier and checkpoint resume.
+6. Conflict/valid rebinding, persisted bindings and exact-default restoration.
+7. Fresh-context production precache; browser networking disabled; reload; both local sphere SVGs fetched successfully from cache; both lazy game modules launch without previous visits.
+8. Mobile setup/navigation at 390×844 without document horizontal overflow (layout only).
+9. Rarity weights and effects preference persist.
+10. Real mouse paddle movement and click-to-serve.
+11. Breakout ability-button focus survives HUD timer updates (sphere HUD deliberately has no active ability buttons).
+12. Selecting Goku as your ball swaps the rival to Gojo without duplicate identities; mode-specific kit excludes Instant Transmission.
+
+Every case collects uncaught page errors and expects none. Offline means browser-offline mode **after initial production caching**, not disconnected installation or packaged Windows first launch.
 
 ## Visual inspection
 
-Inspected rebuilt desktop launcher and Gojo/Goku combat screenshots. Portraits and transparent sprites load; the initial combat inspection identified the missing ball loop, subsequently implemented. Other 48 characters remain labeled stylized vector art, not finished bespoke recognizable art. Full roster/technique animation visual acceptance is pending.
+Captured and inspected selection/countdown/gameplay screenshots in Linux Chromium. The spherical Gojo/Goku textures load and rotate with the circular bodies; no humanoid sprite is used in the match. Inspection found ceiling rendering covering the HP subtitle and beam effects extending beyond the arena; corrected by rendering boundary-edge strips and clipping combat drawing to arena bounds. Selection was also corrected to allow swapping either of the two admitted identities.
 
-## Defects found and corrected during this gate
+Screenshots are observations of this two-identity milestone, not all-roster art/animation acceptance.
 
-- Missing defining ball-rally mechanic in the combat integration.
-- Breakout tested `undefined <= 0` for inactive piercing status, preventing ordinary brick reflection; fixed with a positive-status guard and regression test.
-- Start/restart loading could leave stale match UI visible; replaced with a loading state before async imports.
-- Malformed saves and incomplete movement bindings could survive shallow validation; hardened and tested.
-- Initial browser harness ambiguities (multiple play/settings buttons and two legitimate Kamehameha owners) corrected without removing owners or functionality.
-- Browser harness now waits for game input initialization and a frame-consumed cooldown before issuing pause; immediate input followed by pause intentionally clears pending input.
+## Not complete / not verified
 
-## Not verified / not complete
+- **35–45 unique characters EACH from six required franchises, 210–270 total. Currently TWO admitted.** See [the exact shortfall and research gate](SPHERICAL-BALL.md).
+- Full identity/continuity/ownership review; Death Note combat suitability; bespoke recognizable art/animations and move-specific VFX for that roster.
+- Further authored arenas and long human balance/playthrough sessions.
+- Sustained 60 FPS, memory soak, minimum-spec GPU/CPU behavior, physical gamepads/keyboard rollover.
+- Remaining thirteen distinct games, broader local competitive/co-op modes outside autonomous Anime Ball.
+- Phaser 3/Tauri integration, Windows packaging, installed launch with Ethernet/Wi-Fi disconnected, signing or distribution.
+- New production deployment: **not performed for this milestone**. The old public site still uses the earlier rally build.
 
-- Remaining 13 distinct games and associated co-op / expanded multiplayer modes.
-- Full canon references, ownership audit, bespoke recognizable art and move-specific animation acceptance for all characters.
-- Phaser 3 integration and Tauri packaging.
-- Physical controllers, real keyboard rollover and OS shortcut handling.
-- Sustained 60 FPS, memory soak, minimum-spec GPU/CPU behavior and long human playthroughs.
-- Electron runtime launch, built Windows installer, installed first launch with Ethernet/Wi-Fi disconnected, signing or distribution.
-
-Do not call the collection finished, all-character verified, Windows-certified, or production-ready based on these results.
-
-## Gameplay and publishing pass
-
-- Added fixed 60 Hz scheduling, tested for equal tick counts at 30/60/144 Hz render rates, bounded background catch-up and resets. This is a scheduling invariant, not an FPS benchmark.
-- Added perfect-return timing/energy rewards, per-fighter return statistics, overlap-return lock and successful-return dodge recovery. Ball-aware bots still use the public reaction/accuracy profiles and owned moves, not hidden stat increases.
-- Ball-specific direct character damage is 40% of the shared combat base for both sides, keeping the rally central.
-- Breakout now tests combo multipliers/expiry, bounded explosive chain reactions, stage-specific brick kinds, pointer rails and validated custom global rarity weights.
-- Added production font license notices, Vercel static-site settings, Node 22 engine constraint and service-worker revalidation headers.
-- Added three browser cases: weight/effects preference persistence, real mouse paddle/serve input, and focused ability-button survival through timer updates. **11 browser tests pass.**
-- Impact visuals and synthesized cue changes require subjective human playtesting; these changes do not establish any numerical “100×” quality claim.
-
-Final visual review caught a too-broad repulsion adapter, overlapping drop labels and stage progress/subtitle overlap. Repulsion is now bounded locally, drop names appear only on the two nearest descending crystals, and shatter particles no longer draw a ring per fragment. Added guardian-safe-before-serve and stacked-speed bounds regressions. Final local gate: **365/365 unit/simulation tests, 11/11 browser tests**.
+Do not call this the complete requested game, completed roster, Windows-certified release, or final 15-game collection.
