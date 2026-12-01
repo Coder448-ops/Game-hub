@@ -219,7 +219,7 @@ export class BreakoutGame {
     }
     this.drops = this.drops.filter((d) => d.y < 620);
     this.updateZones(dt);
-    if (this.boss.hp > 0) {
+    if (this.boss.hp > 0 && this.launched) {
       this.boss.x =
         560 + Math.sin(this.time * (this.boss.hp < this.boss.maxHp * 0.5 ? 1.5 : 0.9)) * 350;
       this.boss.fire -= dt;
@@ -252,6 +252,7 @@ export class BreakoutGame {
     this.effects = this.effects.filter((e) => e.life > 0).slice(-100);
     if (this.launched && this.balls.length === 0) {
       this.lives--;
+      this.bullets = [];
       this.combo = 0;
       this.comboTime = 0;
       this.events.push({ type: 'life', x: this.paddle.x, y: 550 });
@@ -288,6 +289,11 @@ export class BreakoutGame {
           b.y = 1000;
           continue;
         }
+      }
+      const velocity = Math.hypot(b.vx, b.vy);
+      if (velocity > 1000) {
+        b.vx = (b.vx / velocity) * 1000;
+        b.vy = (b.vy / velocity) * 1000;
       }
       const px = b.x,
         py = b.y;
@@ -455,7 +461,7 @@ export class BreakoutGame {
         this.statuses.pull = duration;
         break;
       case 'repel':
-        for (const b of this.bricks) if (Math.abs(b.y - y) < 75) this.hitBrick(b, d);
+        this.area(x, y, Math.max(95, Math.min(170, a.radius)), d * 0.85);
         this.hitBoss(d * 0.4);
         break;
       case 'beam':

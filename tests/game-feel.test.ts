@@ -72,7 +72,7 @@ const block = (id: number, x: number, kind: Brick['kind'] = 'normal'): Brick => 
 test('destruction chains earn bounded score multipliers and time out', () => {
   const w = new BreakoutGame('gojo');
   w.bricks = Array.from({ length: 8 }, (_, i) => block(i, 100 + i * 85));
-  w.applyAbility(abilities.find((a) => a.effect === 'repel')!);
+  w.applyAbility({ ...abilities.find((a) => a.effect === 'disc')!, damage: 30 });
   assert.equal(w.combo, 8);
   assert.equal(w.bestCombo, 8);
   assert.equal(w.multiplier, 2);
@@ -128,4 +128,24 @@ test('custom rarity odds apply to the global pool and invalid weights cannot pro
     assert.equal(validDropWeights(bad), false);
     assert.throws(() => rollGlobalDrop(Math.random, bad as typeof weights));
   }
+});
+
+test('repulsion is a bounded local blast, not an instant whole-board clear', () => {
+  const w = new BreakoutGame('gojo');
+  const count = w.bricks.length;
+  w.applyAbility(abilities.find((a) => a.id === 'gojo:red')!);
+  assert.ok(w.bricks.length > count / 2);
+  assert.ok(w.bricks.length < count);
+});
+test('guardian cannot shoot before serve and stacked ball speed remains collidable', () => {
+  const w = new BreakoutGame('gojo');
+  w.boss = { x: 560, hp: 300, maxHp: 300, fire: 0.01 };
+  for (let i = 0; i < 120; i++) w.update(1 / 60, emptyFrame());
+  assert.equal(w.bullets.length, 0);
+  w.launch();
+  w.balls[0].vx = 3000;
+  w.balls[0].vy = -3000;
+  w.update(1 / 60, emptyFrame());
+  assert.ok(Math.hypot(w.balls[0].vx, w.balls[0].vy) <= 1000.0001);
+  assert.ok(w.bullets.length > 0);
 });

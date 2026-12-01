@@ -4,9 +4,9 @@ The former 32-simulation / 19-browser-test report applied to the retired impleme
 
 ## Executed on the rebuilt source
 
-- `npm test`: **363 tests, 363 pass, 0 fail** (latest run: 1827.243005 ms).
+- `npm test`: **365 tests, 365 pass, 0 fail** (latest run: 1838.07142 ms).
 - `npm run build`: **pass**, including strict `tsc --noEmit`, Vite and production precache generation.
-- `npm run test:e2e`: **11 tests, 11 pass** (15.7 seconds on the final source build).
+- `npm run test:e2e`: **11 tests, 11 pass** (16.1 seconds on the final source build).
 - Local browser environment: Linux headless Chromium from `@sparticuz/chromium`, software rendering with `--disable-gpu`; not Windows or a physical GPU benchmark.
 
 Sandbox command used (browser executable and shared libraries are ephemeral, not checked-in dependencies):
@@ -75,3 +75,5 @@ Do not call the collection finished, all-character verified, Windows-certified, 
 - Added production font license notices, Vercel static-site settings, Node 22 engine constraint and service-worker revalidation headers.
 - Added three browser cases: weight/effects preference persistence, real mouse paddle/serve input, and focused ability-button survival through timer updates. **11 browser tests pass.**
 - Impact visuals and synthesized cue changes require subjective human playtesting; these changes do not establish any numerical “100×” quality claim.
+
+Final visual review caught a too-broad repulsion adapter, overlapping drop labels and stage progress/subtitle overlap. Repulsion is now bounded locally, drop names appear only on the two nearest descending crystals, and shatter particles no longer draw a ring per fragment. Added guardian-safe-before-serve and stacked-speed bounds regressions. Final local gate: **365/365 unit/simulation tests, 11/11 browser tests**.

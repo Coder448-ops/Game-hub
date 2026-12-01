@@ -79,7 +79,7 @@ export class BreakoutRenderer {
     }
     if (g.boss.hp > 0) {
       const x = g.boss.x;
-      if (g.boss.fire < 0.6 && !(g.statuses.stun > 0) && !(g.statuses.ice > 0)) {
+      if (g.launched && g.boss.fire < 0.6 && !(g.statuses.stun > 0) && !(g.statuses.ice > 0)) {
         c.save();
         c.strokeStyle = '#ff9cae66';
         c.lineWidth = 18;
@@ -108,6 +108,10 @@ export class BreakoutRenderer {
         'center',
       );
     }
+    const namedDrops = [...g.drops]
+      .filter((d) => d.y > 350)
+      .sort((a, b) => b.y - a.y)
+      .slice(0, 2);
     for (const d of g.drops) {
       const a = abilityDatabase[d.ability],
         color = rarityColors[a.rarity];
@@ -120,7 +124,7 @@ export class BreakoutRenderer {
       c.fillRect(-10, -10, 20, 20);
       c.strokeRect(-10, -10, 20, 20);
       c.restore();
-      this.text(a.name, d.x, d.y + 28, 9, color, 'center');
+      if (namedDrops.includes(d)) this.text(a.name, d.x, d.y + 28, 10, color, 'center');
     }
     this.trails.prune(g.balls.map((b) => b.id));
     for (const b of g.balls) {
@@ -190,7 +194,7 @@ export class BreakoutRenderer {
         c.moveTo(e.x, e.y);
         c.lineTo(e.endX, e.endY!);
         c.stroke();
-      } else {
+      } else if (e.kind !== 'shatter') {
         c.beginPath();
         c.arc(e.x, e.y, Math.max(2, e.r * (0.3 + t)), 0, Math.PI * 2);
         c.stroke();
@@ -207,9 +211,9 @@ export class BreakoutRenderer {
     this.text(`${Math.floor(g.energy)} ENERGY`, 1085, 65, 11, '#78bfd9', 'right');
     const progress = g.stageTotal ? 1 - g.bricks.length / g.stageTotal : 0;
     c.fillStyle = '#252941';
-    c.fillRect(300, 58, 520, 4);
+    c.fillRect(32, 79, 1056, 3);
     c.fillStyle = '#a6a1ec';
-    c.fillRect(300, 58, 520 * progress, 4);
+    c.fillRect(32, 79, 1056 * progress, 3);
     if (g.combo > 1) {
       this.text(`${g.combo} CHAIN`, 1025, 440, 22, '#e2c0ff', 'right');
       this.text(`×${g.multiplier} SCORE`, 1025, 463, 12, '#b5a2d3', 'right');

@@ -39,4 +39,4 @@ Rebuild the data, exact input, simulation and tests from a clean source tree. Co
 - Fixed-step simulation, ball-aware bot decisions, perfect timing/recovery, return statistics, overlap-return lock.
 - Breakout combo scoring, explosive/armored bricks, boss telegraphs, pointer controls and configurable global odds.
 - Persistent HUD controls rather than rebuilding focused buttons; improved label readability, effects preference and local audio cues.
-- Current automated gate: 363 unit/simulation tests and 11 production-browser tests. Deployment is tracked separately; it does not turn this into a complete 15-game release.
+- Current automated gate: 365 unit/simulation tests and 11 production-browser tests. Deployment is tracked separately; it does not turn this into a complete 15-game release.
