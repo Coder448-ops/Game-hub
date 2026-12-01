@@ -1,0 +1,14 @@
+node_modules/
+dist/
+release/
+test-results/
+playwright-report/
+.DS_Store
+
+.arena/
+.venv/
+
+.vercel/
+.env
+.env.*
+!.env.example
