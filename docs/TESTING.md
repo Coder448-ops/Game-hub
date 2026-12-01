@@ -74,6 +74,6 @@ Screenshots are observations of this two-identity milestone, not all-roster art/
 - Sustained 60 FPS, memory soak, minimum-spec GPU/CPU behavior, physical gamepads/keyboard rollover.
 - Remaining thirteen distinct games, broader local competitive/co-op modes outside autonomous Anime Ball.
 - Phaser 3/Tauri integration, Windows packaging, installed launch with Ethernet/Wi-Fi disconnected, signing or distribution.
-- New production deployment: **not performed for this milestone**. The old public site still uses the earlier rally build.
+- Full remote gameplay end-to-end testing is not performed. The new milestone was subsequently deployed READY/PROMOTED, and its public home page was fetched and confirmed; see [deployment evidence](DEPLOYMENT.md).
 
 Do not call this the complete requested game, completed roster, Windows-certified release, or final 15-game collection.

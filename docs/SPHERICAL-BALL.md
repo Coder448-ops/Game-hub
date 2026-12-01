@@ -71,4 +71,4 @@ Death Note's count is an unresolved suitability/research gate: named cast member
 - Old rally checkpoints are not offered for this mode; there is no false migration between incompatible mechanics. Breakout's existing checkpoint path is unchanged.
 - Pause/restart/results/rematch/exit and offline precache are wired to the new mode. Session disposal removes the physics collision listener, bodies, engine pairs and frame/input handlers.
 - Remaining: 208–268 more admitted identities, canon review, per-identity art/animation/VFX quality, more authored arenas, sustained performance/hardware/Windows testing, Phaser integration, and the other thirteen distinct games.
-- This work has not been published to Vercel. The previous production deployment still contains the retired rally implementation until an explicit new deployment is made.
+- Published explicitly to production at the user’s request: commit `c23fae4`, deployment `dpl_DCbgEcLFVJF1ckttKiZpvD3ajDGi`, confirmed READY/PROMOTED. See [deployment evidence](DEPLOYMENT.md). Publication is not acceptance of the unfinished roster or collection.

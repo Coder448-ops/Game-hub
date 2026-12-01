@@ -11,6 +11,18 @@ The user explicitly approved creating a separate `game-hub` Vercel project. Unre
 - No gameplay server, database service, account service or environment secrets are required. Gameplay and saves remain local after assets load/cache.
 - Vercel HTTPS is needed to obtain/cache the browser app initially; this does not make a fresh uncached device offline-installable.
 
-The final gameplay deployment was confirmed **READY / PROMOTED**, with the production alias assigned successfully. Deployed application commit: `0907674be644523bbdd1d78f4397a86b30607d8c`. Deployment ID: `dpl_3myUx3f4JfEESoQFfzDBib4Tmboa`. The production home page was also fetched successfully (initial deployment). Final gameplay verification is local production-browser coverage, not a full remote end-to-end run. Detailed local validation is in TESTING.md. Hosting this development build is not a claim that all fifteen games, all character art/references or Windows acceptance are finished.
+## Current production deployment — autonomous sphere milestone
+
+- Confirmed **READY / PROMOTED**, with production alias assigned and no alias error.
+- Application commit: `c23fae40221394f3437afbe4a19cf59789724b2f`.
+- Deployment ID: `dpl_DCbgEcLFVJF1ckttKiZpvD3ajDGi`.
+- Deployment URL: https://game-3klhc524g-coder448-ops-projects.vercel.app
+- Public alias: https://game-hub-theta-six-97.vercel.app
+- Production home page fetched successfully and confirmed the new “AUTONOMOUS PHYSICS LAB” description and two-admitted-identity limitation.
+- Redeploy checks: **377/377 local unit tests**, strict TypeScript/build/precache success, **12/12 local production-browser tests (18.8 seconds)**. This is not a full remote end-to-end or Windows run.
+- Scope remains the two-identity autonomous Anime Ball physics milestone plus preserved Breakout. The 210–270 spherical roster, remaining thirteen games and Windows acceptance are incomplete.
+
+Previous production: `0907674be644523bbdd1d78f4397a86b30607d8c`, deployment `dpl_3myUx3f4JfEESoQFfzDBib4Tmboa` (retired rally mode).
+
 
 Future pushes do not necessarily publish automatically: this Vercel account returned Git-provider deployment creation as disabled. Use an explicit Vercel deployment from the intended source commit, wait for READY/PROMOTED, and check the production alias before sharing. No custom domain was purchased or added.
