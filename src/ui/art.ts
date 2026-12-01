@@ -1,3 +1,4 @@
+import { isLocalPortraitPath } from '../database/profileSchema';
 import type { Character } from '../database/schema';
 export function vectorPortrait(c: Character): string {
   const a = c.appearance;
@@ -34,8 +35,14 @@ export function vectorPortrait(c: Character): string {
   return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
 }
 export const portrait = (c: Character) =>
-  ['gojo', 'goku'].includes(c.id) ? `./assets/${c.id}-portrait.png` : vectorPortrait(c);
+  c.portrait.status === 'approved' && isLocalPortraitPath(c.portrait.localPath)
+    ? c.portrait.localPath
+    : ['gojo', 'goku'].includes(c.id)
+      ? `./assets/${c.id}-portrait.png`
+      : vectorPortrait(c);
 export const artLabel = (c: Character) =>
-  c.art === 'original-fan-sprite'
-    ? 'Original fan illustration'
-    : 'Stylized fan portrait · full sprite pending';
+  c.portrait.status === 'approved' && isLocalPortraitPath(c.portrait.localPath)
+    ? 'Source-cleared local portrait'
+    : c.art === 'original-fan-sprite'
+      ? 'Original fan illustration'
+      : 'Stylized fan portrait · full sprite pending';

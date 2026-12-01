@@ -12,7 +12,9 @@
     "desktop": "electron desktop/main.cjs",
     "dist:win": "npm run build && electron-builder --win nsis portable",
     "format": "prettier --write src tests scripts *.ts *.json desktop .github",
-    "format:check": "prettier --check src tests scripts *.ts *.json desktop .github"
+    "format:check": "prettier --check src tests scripts *.ts *.json desktop .github",
+    "audit:catalog": "tsx scripts/audit-global-catalog.ts",
+    "check:global-completion": "tsx scripts/audit-global-catalog.ts --built --require-complete"
   },
   "main": "desktop/main.cjs",
   "devDependencies": {
@@ -22,6 +24,7 @@
     "@types/node": "^22.0.0",
     "electron": "^45.5.0",
     "electron-builder": "^26.0.0",
+    "image-size": "^2.3.0",
     "prettier": "^3.10.1",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",

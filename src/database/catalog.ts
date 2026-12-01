@@ -1,3 +1,5 @@
+import { globalMetadata, researchOnlyCharacters } from './globalResearch';
+import type { GlobalCharacter } from './profileSchema';
 import type { Ability, Appearance, Character, Effect, Franchise, Rarity } from './schema';
 import { references } from './references';
 type Move = [
@@ -2370,7 +2372,7 @@ export const abilityDatabase: Record<string, Ability> = {};
 export const characters: Character[] = authored.map((row) => {
   const source =
     row.source ||
-    `https://${row.franchise === jj ? 'jujutsu-kaisen' : row.franchise === db ? 'dragonball' : row.franchise === na ? 'naruto' : row.franchise === op ? 'onepiece' : row.franchise === ds ? 'kimetsu-no-yaiba' : row.franchise === bl ? 'bleach' : { 'Death Note': 'deathnote', 'One-Punch Man': 'onepunchman', 'Hunter × Hunter': 'hunterxhunter', 'Black Clover': 'blackclover', 'That Time I Got Reincarnated as a Slime': 'tensura', 'Solo Leveling': 'solo-leveling', 'Chainsaw Man': 'chainsaw-man' }[row.franchise]}.fandom.com/wiki/${row.name.replaceAll(' ', '_')}`;
+    `https://${row.franchise === jj ? 'jujutsu-kaisen' : row.franchise === db ? 'dragonball' : row.franchise === na ? 'naruto' : row.franchise === op ? 'onepiece' : row.franchise === ds ? 'kimetsu-no-yaiba' : row.franchise === bl ? 'bleach' : { 'Death Note': 'deathnote', 'One-Punch Man': 'onepunchman', 'Hunter × Hunter': 'hunterxhunter', 'Black Clover': 'blackclover', 'That Time I Got Reincarnated as a Slime': 'tensura', 'Solo Leveling': 'solo-leveling', 'Chainsaw Man': 'chainsaw-man', 'Re:Zero − Starting Life in Another World': 'rezero' }[row.franchise]}.fandom.com/wiki/${row.name.replaceAll(' ', '_')}`;
   const ids = row.moves.map(
     ([name, effect, damage, cooldown, cost, rarity, description, options]) => {
       const id = `${row.id}:${slug(name)}`;
@@ -2400,6 +2402,7 @@ export const characters: Character[] = authored.map((row) => {
     },
   );
   return {
+    ...globalMetadata(row, source),
     id: row.id,
     name: row.name,
     franchise: row.franchise,
@@ -2435,3 +2438,9 @@ export const characterById = Object.fromEntries(characters.map((c) => [c.id, c])
 export const abilities = Object.values(abilityDatabase);
 export const franchises = [...new Set(characters.map((c) => c.franchise))];
 export const rosterFor = (id: string) => characterById[id].abilities.map((a) => abilityDatabase[a]);
+
+/** Single global database: game adapters above are the same objects, not duplicated profiles. */
+export const globalCharacters: GlobalCharacter[] = [...characters, ...researchOnlyCharacters];
+export const globalCharacterById = Object.fromEntries(
+  globalCharacters.map((c) => [c.id, c]),
+) as Record<string, GlobalCharacter>;

@@ -1,7 +1,8 @@
+import { validateGlobalCatalog } from './globalReport';
 import { abilities, characters, characterById } from './catalog';
 import { rarityWeights } from './drops';
 export function validateCatalog(): string[] {
-  const errors: string[] = [];
+  const errors: string[] = validateGlobalCatalog();
   const names = new Set<string>();
   for (const c of characters) {
     if (names.has(c.name)) errors.push(`Duplicate character ${c.name}`);

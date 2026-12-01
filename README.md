@@ -2,6 +2,12 @@
 
 **Work in progress, not the requested finished 15-game collection.** The rejected generic-fighter implementation has been retired. Its screenshots, test counts, and feature claims do not certify this rebuild.
 
+## Main hub global database expansion
+
+The required shared roster is now specified as **nine franchises × 35–45 unique verified characters (315–405 total)**, including Death Note, Chainsaw Man, Re:Zero and Solo Leveling. [Full scope and image/ability gates](docs/GLOBAL-DATABASE.md) · [Actual per-franchise completion report](docs/GLOBAL-ROSTER-REPORT.md).
+
+**Not complete:** 70 central records (50 legacy game adapters + 20 research-only dossiers), zero portraits cleared under the new requirements, zero fully complete profiles. Official image discovery is not redistribution permission; no uncleared official candidates were downloaded. Existing vectors/fan art do not count. New dossiers are text-only research, not selectable fighters or placeholder portraits. The independent Anime Ball gameplay/roster requirements are unchanged.
+
 ## Run
 
 Node.js 22.12+ and npm:

@@ -15,6 +15,8 @@ async function setup(page: Page, game = 'anime-ball', local = true) {
   await page.locator('#review-controls').click();
   await page.locator('#start-match').click();
   await expect(page.locator('#game-canvas')).toBeVisible();
+  // Canvas markup precedes lazy world creation; don't send keys before BrowserInput attaches.
+  await expect(page.locator('#game-canvas')).toHaveAttribute('tabindex', '0');
 }
 async function checkpoint(page: Page, id = 'anime-ball') {
   return page.evaluate(async (id) => {
@@ -286,4 +288,48 @@ test('either admitted character can be chosen as your ball without duplicate ide
   await page.locator('#start-match').click();
   const record = await pausedRecord(page);
   expect(record.data.fighters.map((f: any) => f.character)).toEqual(['goku', 'gojo']);
+});
+
+test('global roster reports nine franchises and keeps incomplete research out of games, offline', async ({
+  page,
+  context,
+}) => {
+  const externalImages: string[] = [];
+  page.on('request', (request) => {
+    if (
+      request.resourceType() === 'image' &&
+      /^https?:/.test(request.url()) &&
+      !request.url().startsWith(new URL(page.url()).origin)
+    )
+      externalImages.push(request.url());
+  });
+  await page.locator('.sidebar [data-page="Character Roster"]').click();
+  await expect(page.locator('.global-roster-summary tbody tr')).toHaveCount(9);
+  await expect(page.locator('.global-roster-summary h2')).toContainText('0 / 315');
+  await expect(page.locator('.global-research details')).toHaveCount(20);
+  await page.locator('#franchise-filter').selectOption('Re:Zero − Starting Life in Another World');
+  await expect(page.locator('.character-card')).toHaveCount(0);
+  await expect(page.locator('.global-research details')).toHaveCount(8);
+  await expect(page.locator('.global-research img')).toHaveCount(0);
+  await expect(page.locator('.global-research button')).toHaveCount(0);
+  await page.locator('.global-research summary').filter({ hasText: 'Natsuki Subaru' }).click();
+  await expect(page.locator('.global-research')).toContainText('Return by Death');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    await new Promise<void>((resolve) => {
+      if (navigator.serviceWorker.controller) return resolve();
+      navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true });
+    });
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await page.locator('.sidebar [data-page="Character Roster"]').click();
+  await page.locator('#franchise-filter').selectOption('Death Note');
+  await expect(page.locator('.global-research details')).toHaveCount(1);
+  await expect(page.locator('.global-research')).toContainText('Light Yagami');
+  await expect(page.locator('.global-research img')).toHaveCount(0);
+  await expect(page.locator('.character-card')).toHaveCount(0);
+  await expect(page.locator('.global-roster-summary h2')).toContainText('0 / 315');
+  expect(externalImages).toEqual([]);
+  await context.setOffline(false);
 });

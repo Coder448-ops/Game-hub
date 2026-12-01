@@ -1,17 +1,6 @@
-export type Franchise =
-  | 'Death Note'
-  | 'Jujutsu Kaisen'
-  | 'Dragon Ball'
-  | 'Naruto'
-  | 'One Piece'
-  | 'Demon Slayer'
-  | 'Bleach'
-  | 'One-Punch Man'
-  | 'Hunter × Hunter'
-  | 'Black Clover'
-  | 'That Time I Got Reincarnated as a Slime'
-  | 'Solo Leveling'
-  | 'Chainsaw Man';
+import type { Franchise } from './franchises';
+import type { GlobalCharacter } from './profileSchema';
+export type { Franchise } from './franchises';
 export type Effect =
   | 'pull'
   | 'repel'
@@ -79,7 +68,8 @@ export interface Appearance {
     | 'plain';
   accent: string;
 }
-export interface Character {
+/** Game-ready legacy adapter; global research-only records do not fabricate combat stats. */
+export interface Character extends GlobalCharacter {
   id: string;
   name: string;
   franchise: Franchise;

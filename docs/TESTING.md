@@ -2,7 +2,21 @@
 
 This report applies to the **autonomous spherical Anime Ball milestone**, not the retired humanoid/homing-rally implementation. The former 365-unit / 11-browser gate is historical and does not certify the new mechanics.
 
-## Executed on current source
+## Current main-hub database expansion validation
+
+The nine-franchise content expansion is **not complete**. Tests certify structural/regression behavior, not per-character canon, legal permission or the 315–405 target.
+
+- `npm test`: **386/386 passing** (377 regression tests + 9 new global database tests).
+- `npm run build`: TypeScript and Vite production build pass; **36 modules**, **26 precached files**.
+- `npm run audit:catalog -- --built --write`: **zero structural errors**; actual per-franchise report regenerated. **0/315 complete**, zero cleared portraits. File/hash/dimension/evidence/precache checks are implemented, but no approved portrait exists to certify in this run.
+- `npm run check:global-completion`: **exit 1, expected**. The strict content acceptance gate remains red, not bypassed.
+- Linux Chromium browser suite: **13/13 passing**. Includes the previous sphere/Breakout/offline regressions plus all nine global rows, research-only franchise filtering, no research play/image slots, offline dossier reload and no external image requests.
+- One repeat run exposed a browser-test readiness race: canvas markup can be visible before lazy world/input creation finishes. The setup helper now waits for the input-installed `tabindex` marker before sending keys. The affected Breakout test passed five consecutive repetitions, followed by a full 13/13 pass. No gameplay rules were changed to accommodate the test.
+- Desktop screenshots of the global table and filtered research view inspected. Research-only records remain textual, not generic portraits.
+- No new public deployment performed for this update; the production deployment referenced below remains the previous spherical milestone.
+- Still not a Windows disconnected install, full-cast research, visual/canon certification or licensing approval.
+
+## Prior spherical milestone baseline
 
 - `npm test`: **377 tests, 377 pass, 0 fail** (2412.310229 ms).
 - `npm run build`: **pass**; strict TypeScript, Vite, 32 modules, production offline precache (26 files, version `145d5b522202`).

@@ -4964,3 +4964,44 @@ canvas {
     scroll-behavior: auto;
   }
 }
+
+/* The global research ledger has no synthetic portrait slots or play buttons. */
+.global-roster-summary {
+  margin-bottom: 24px;
+}
+.global-table-scroll {
+  overflow-x: auto;
+}
+.global-roster-summary table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.global-roster-summary caption {
+  text-align: left;
+  padding: 12px 0;
+  color: #aab1cc;
+}
+.global-roster-summary th,
+.global-roster-summary td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #35384e;
+}
+.global-roster-summary thead {
+  color: #c8b5ff;
+}
+.global-research {
+  margin-top: 28px;
+}
+.global-research details {
+  border-top: 1px solid #35384e;
+  padding: 16px 0;
+}
+.global-research summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.global-research a {
+  color: #c8b5ff;
+}

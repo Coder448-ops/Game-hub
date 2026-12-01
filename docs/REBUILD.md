@@ -2,7 +2,11 @@
 
 The previous implementation is superseded. Its earlier QA results do not certify the new build.
 
-## Current highest-priority correction
+## Main hub global expansion — separate scope
+
+The shared database now targets **nine franchises × 35–45 (315–405 total)**. This is not an Anime Ball-only update. See [main specification](GLOBAL-DATABASE.md) and [actual completion/shortfall report](GLOBAL-ROSTER-REPORT.md). A source/identity/ability/image/license schema and initial research dossiers are implemented; no newly completed characters or cleared official portraits are claimed. Games retain independently suitable subsets and Breakout retains unrestricted global drops.
+
+## Independent Anime Ball correction
 
 Anime Ball now uses two autonomous circular rigid bodies, a READY countdown and sphere-only artwork/rendering. No manual movement/combat, humanoid locomotion, homing rally ball or parries. Matter.js handles gravity, friction, angular momentum and bounded contacts. **Only Gojo/Goku are admitted; this is not final game or roster acceptance.**
 
