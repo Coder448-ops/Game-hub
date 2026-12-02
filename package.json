@@ -1,70 +1,33 @@
 {
-  "name": "nexus-mini-games-hub",
-  "version": "1.0.0",
+  "name": "anime-ball-vs-anime-ball",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
+  "description": "Two anime-styled balls. One square arena. Only physics.",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build && node scripts/build-sw.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "desktop": "electron desktop/main.cjs",
-    "dist:win": "npm run build && electron-builder --win nsis portable",
-    "format": "prettier --write src tests scripts *.ts *.json desktop .github",
-    "format:check": "prettier --check src tests scripts *.ts *.json desktop .github",
-    "audit:catalog": "tsx scripts/audit-global-catalog.ts",
-    "check:global-completion": "tsx scripts/audit-global-catalog.ts --built --require-complete",
-    "test:mutations": "node scripts/check-gameplay-mutations.mjs",
-    "test:mutations:browser": "node scripts/check-browser-mutation.mjs"
+    "format": "prettier --write src tests scripts docs *.ts *.json .github",
+    "format:check": "prettier --check src tests scripts docs *.ts *.json .github"
   },
-  "main": "desktop/main.cjs",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/outfit": "^5.3.0"
+  },
   "devDependencies": {
     "@playwright/test": "^1.51.0",
     "@sparticuz/chromium": "^158.0.0",
-    "@types/matter-js": "^0.20.2",
     "@types/node": "^22.0.0",
-    "electron": "^45.5.0",
-    "electron-builder": "^26.0.0",
-    "image-size": "^2.3.0",
     "prettier": "^3.10.1",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",
     "vite": "^6.1.0"
   },
-  "build": {
-    "appId": "studio.nexus.arcade",
-    "productName": "Nexus Arcade",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "dist/**/*",
-      "desktop/**/*",
-      "package.json"
-    ],
-    "win": {
-      "target": [
-        "nsis",
-        "portable"
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
-    }
-  },
-  "dependencies": {
-    "@fontsource-variable/inter": "^5.3.0",
-    "@fontsource-variable/outfit": "^5.3.0",
-    "matter-js": "^0.20.0"
-  },
-  "description": "A local-first anime-inspired action and arcade collection.",
-  "author": "Nexus Arcade contributors",
-  "license": "MIT",
   "engines": {
     "node": "22.x"
-  }
+  },
+  "license": "MIT"
 }

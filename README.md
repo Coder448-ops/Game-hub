@@ -1,69 +1,51 @@
-# NEXUS — Crossover Arcade rebuild
+# Anime Ball vs Anime Ball
 
-**Work in progress, not the requested finished 15-game collection.** The rejected generic-fighter implementation has been retired. Its screenshots, test counts, and feature claims do not certify this rebuild.
+Two anime-styled balls in a square arena. Pick two skins, aim each launch direction, and watch wall rebounds and elastic ball collisions. **No attacks, health, skills, fighting AI, winner, or second game.** This replaces the previous hub entirely.
 
-## Main hub global database expansion
+## Play
 
-The required shared roster is now specified as **nine franchises × 35–45 unique verified characters (315–405 total)**, including Death Note, Chainsaw Man, Re:Zero and Solo Leveling. [Full scope and image/ability gates](docs/GLOBAL-DATABASE.md) · [Actual per-franchise completion report](docs/GLOBAL-ROSTER-REPORT.md).
+1. Select **Ball 01** or **Ball 02**, then choose Gojo, Goku, Naruto or Luffy. Skins are visual only; both balls have the same radius, mass and initial speed.
+2. Set each direction with the angle slider or drag in the arena (0° right, 90° down).
+3. **Launch both balls**. Physics takes over; there is no steering.
+4. Pause/resume, choose 0.5×/1×/2× playback, or reset to change the pair and directions.
 
-**Not complete:** 70 central records (50 legacy game adapters + 20 research-only dossiers), zero portraits cleared under the new requirements, zero fully complete profiles. Official image discovery is not redistribution permission; no uncleared official candidates were downloaded. Existing vectors/fan art do not count. New dossiers are text-only research, not selectable fighters or placeholder portraits. The independent Anime Ball gameplay/roster requirements are unchanged.
+Space launches/pauses when the arena or page is focused; R resets; Escape pauses. Inputs and buttons keep their normal keyboard behavior. Switching away pauses the simulation; resume manually. Sounds are opt-in. Motion trails respect reduced-motion preferences.
 
-## Run
+## Develop
 
-Node.js 22.12+ and npm:
+Node 22 and npm:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-The server binds to `0.0.0.0` and accepts sandbox preview hosts. Production/offline testing:
+Vite binds to `0.0.0.0` and supports the Arena preview host. There is no backend, external runtime API, account, or matchmaking service. Assets and fonts are local. Preferences are saved locally when browser storage is available; denial/corruption does not prevent play.
+
+## Validate
 
 ```sh
-npm run build
-npm run preview
+npm test                  # 22 physics/preference tests
+npm run build             # strict TypeScript, production bundle, offline worker
+npx playwright install --with-deps chromium
+npm run test:e2e           # real production-preview browser tests
 ```
 
-Open the production site once, wait for service-worker activation, then disconnect and reload. Assets, lazy-loaded game modules, fonts, and databases are precached. Development mode does not install an offline cache. Do not double-click the source HTML file.
+Playwright starts a production preview on port 4177. `BROWSER_PATH` can specify a preinstalled Chromium executable. `TEST_URL` can point browser tests at an already deployed build (build locally first). CI runs unit tests, build and browser tests on every push and pull request. Browser traces/screenshots are retained on failure, not committed.
 
-## Available now
+## Implementation
 
-- A rebuilt launcher, searchable 50-character roster, searchable 153-technique codex, character selection, pre-match controls, settings/rebinding, favorites, recents, and local records.
-- **Anime Ball physics milestone:** choose Gojo or Goku as a spherical character, press READY, and watch both balls act autonomously after a three-second countdown. Matter.js gravity, friction, momentum, rotation, bounce, collisions, bounded walls/ramps/platforms and eight owned techniques. No manual movement/combat after READY. **Only two identities admitted; the requested 210–270 roster is not complete.**
-- **Anime Breakout development slice:** paddle/brick physics, infinite procedural stages, guardian bosses every third stage, seven-rarity global technique drops independent of the chosen character, plus the character's owned active slots.
-- Pause, restart, results, rematch, exit, synthesized audio, localStorage preferences/records, and IndexedDB checkpoints every five seconds and on pause/exit.
-- Four fair AI decision profiles; both sides use the same health/resource/cooldown rules. AI difficulty does not add hidden combat-stat advantages.
-- Fixed 60 Hz simulation, a dedicated sphere-only renderer, local circular Gojo/Goku artwork, and locked-aim charge telegraphs. The old humanoid/rally system has been replaced, not tuned.
-- Breakout four-second destruction chains and up-to-5× score multipliers, explosive/armored bricks, boss-shot warnings, stage progress, mouse/touch paddle control and user-configurable global rarity weights in Settings.
-- Two original fan-art sprite sets (Gojo/Goku); other characters currently use labeled stylized vector art. They are not finished bespoke character art.
+- `src/physics.ts`: fixed 120 Hz, equal-mass normal impulse exchange, wall reflections, bounded elapsed-time accumulator. Playback changes the number of fixed steps, not velocities or collision rules.
+- `src/renderer.ts`: Canvas court, local skin graphics, initial-aim guides, physical contact effects, optional short trails.
+- `src/main.ts`: single-game UI, launch/setup locking, telemetry, pointer and keyboard input, pause on focus loss, accessible dialogs.
+- `src/roster.ts`: four equal-physics skins and validated optional preferences.
+- `src/audio.ts`: optional synthesized contact sounds, no downloaded audio.
+- `scripts/build-sw.mjs`: content-versioned offline precache. Online navigations prefer fresh HTML; cached static files allow offline reload after the first complete visit. Older caches remain to avoid breaking existing tabs; browser site-data controls clear them.
 
-The legacy global catalog contains **50 authored identities and 153 techniques**; these are not 50 admitted spherical characters. Only seven selected profiles have undergone names/ownership reference review. Game-balance adaptations, generated source links, structural validation, and state-change tests are **not full canon verification**.
+The model is a 2D physics toy, not a continuous-time scientific simulator: contacts are resolved at fixed discrete intervals with penetration correction. Energy and momentum conservation, wall bounds, separating contacts and multi-minute runs are covered by executable tests. Cosmetic texture rotation is not angular-momentum simulation. Catch-up is bounded after long frames rather than attempting an unbounded backlog.
 
-## Still required
+## Reference and artwork
 
-- **35–45 unique identities EACH from Jujutsu Kaisen, Death Note, Naruto, Dragon Ball, Demon Slayer and One Piece (210–270 total).** The current two-identity sphere admission gate is a milestone, not a smaller replacement scope. Death Note combat suitability remains under research; no fabricated powers or alias inflation.
-- Remaining 13 distinct games; co-op and expanded local-multiplayer scope outside autonomous Anime Ball.
-- Full source/ownership/mechanics review and recognizable bespoke art/animations for the full roster.
-- Richer individual move behavior and VFX; manual balance and sustained playtesting.
-- Requested Phaser 3 architecture integration (current simulations/rendering use TypeScript and Canvas 2D).
-- Deeper authored stage variety and long-run balancing beyond the current arcade systems.
-- Physical-controller, keyboard-rollover and performance testing.
-- Windows installer creation, installed-app QA and **disconnected Windows first-launch acceptance**. Retained Electron packaging infrastructure is not a tested release; Tauri is not integrated.
+The internet/gameplay reference was researched before implementation using “ball vs ball roblox.” See [docs/reference.md](docs/reference.md). Only the square arena, single aim and spectator-style bouncing are retained; combat mechanics are deliberately omitted.
 
-Unfinished titles appear only in the rebuild ledger, not as fake launchable cards.
-
-## Validation
-
-```sh
-npm test            # node/tsx unit and simulation tests
-npm run build       # strict TypeScript, Vite, production offline precache
-npm run test:e2e    # Playwright Chromium; install browser/dependencies first
-```
-
-Latest results and limitations: [docs/TESTING.md](docs/TESTING.md).
-
-Architecture: `src/database`, `src/input`, `src/engine`, `src/games`, `src/platform`, `src/ui`. Game simulations and renderers load on demand; session teardown removes frame loops and input listeners. The launcher UI is currently in `src/main.ts` and needs further modularization.
-
-[Sphere milestone and roster gate](docs/SPHERICAL-BALL.md) · [Controls](docs/CONTROLS.md) · [Acceptance ledger](docs/REBUILD.md) · [Asset provenance](docs/ASSETS.md) · [Windows checklist](docs/WINDOWS.md)
-
-No accounts, online gameplay, cloud saves, remote fonts, or gameplay APIs. Optional editorial reference links open external pages only when explicitly clicked. This is an unofficial fan project, not an endorsed or licensed franchise crossover. Code licensing does not grant rights to third-party characters or trademarks.
+All four supplied ball SVGs are original fan-style drawings, not official game assets. This unofficial fan project is not affiliated with Roblox, ATYS3, or the anime rights holders. Code is MIT licensed; no ownership of the depicted characters or franchise names is claimed.
