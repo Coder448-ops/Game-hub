@@ -1,3 +1,4 @@
+import { installLoadRecovery } from './platform/loadRecovery';
 import { franchiseCompletionReport } from './database/globalReport';
 import { globalRosterTarget, requiredFranchises } from './database/franchises';
 import './styles/main.css';
@@ -531,10 +532,13 @@ async function startGame(options: SessionOptions, snapshot?: Record<string, unkn
     updateHud();
   } catch (e) {
     console.error(e);
-    toast('The game could not load. Please retry.');
-    document.body.classList.remove('in-game');
+    session?.destroy(false);
     session = null;
-    closeModal();
+    document.body.classList.remove('in-game');
+    document.querySelector('#modal-root')!.innerHTML =
+      `<div class="game-dialog" role="alert"><h2>The game could not load.</h2><p>A website update or interrupted download may have left this tab out of date. Your saved progress has not been deleted.</p><button class="primary" id="reload-game">Reload latest version</button><button class="secondary" id="load-back">Back to hub</button></div>`;
+    document.querySelector('#reload-game')!.addEventListener('click', () => location.reload());
+    document.querySelector('#load-back')!.addEventListener('click', closeModal);
   } finally {
     starting = false;
   }
@@ -835,6 +839,7 @@ window.addEventListener('keydown', (e) => {
     }
   }
 });
+installLoadRecovery();
 shell();
 if (import.meta.env.PROD && 'serviceWorker' in navigator && location.protocol !== 'file:')
   window.addEventListener('load', () => {

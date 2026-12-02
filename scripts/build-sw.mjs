@@ -18,7 +18,32 @@ await writeFile(
   'dist/service-worker.js',
   `const CACHE='nexus-${version}';const FILES=${JSON.stringify(['./', ...urls])};
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('nexus-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',event=>{if(event.request.method!=='GET'||new URL(event.request.url).origin!==self.location.origin)return;event.respondWith(caches.match(event.request,{ignoreVary:true}).then(cached=>cached||fetch(event.request).catch(()=>event.request.mode==='navigate'?caches.match('./index.html'):Response.error())));});`,
+// Open tabs can still reference the previous build's lazy game chunks. Keep those
+// immutable assets across activation instead of deleting them under running clients.
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',event=>{
+  const request=event.request;
+  if(request.method!=='GET'||new URL(request.url).origin!==self.location.origin)return;
+  event.respondWith((async()=>{
+    const current=await caches.open(CACHE);
+    if(request.mode==='navigate'){
+      try{const response=await fetch(request);if(response.ok)return response;}catch{}
+      return await current.match('./index.html')||Response.error();
+    }
+    // Current build wins for mutable URLs; old caches are only a fallback for
+    // content-addressed assets still requested by an older open tab.
+    const cached=await current.match(request,{ignoreVary:true});
+    if(cached)return cached;
+    if(new URL(request.url).pathname.includes('/assets/')){
+      for(const key of await caches.keys()){
+        if(key.startsWith('nexus-')&&key!==CACHE){
+          const old=await (await caches.open(key)).match(request,{ignoreVary:true});
+          if(old)return old;
+        }
+      }
+    }
+    return fetch(request);
+  })());
+});`,
 );
 console.log(`Offline precache: ${urls.length} files (${version})`);
