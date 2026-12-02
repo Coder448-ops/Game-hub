@@ -3,8 +3,12 @@ export default defineConfig({
   testDir: './tests/browser',
   timeout: 60000,
   workers: 1,
+  forbidOnly: !!process.env.CI,
+  retries: 0,
   reporter: 'list',
   use: {
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
     baseURL: process.env.TEST_URL || 'http://localhost:4177',
     viewport: { width: 1440, height: 960 },
     headless: true,

@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { resolve, sep } from 'node:path';
 import { imageSize } from 'image-size';
 import { globalCharacters, characters } from '../src/database/catalog';
+import { globalRosterTarget } from '../src/database/franchises';
 import { franchiseCompletionReport, validateGlobalCatalog } from '../src/database/globalReport';
 import { completionBlockers, isLocalPortraitPath } from '../src/database/profileSchema';
 
@@ -56,11 +57,11 @@ for (const c of globalCharacters) {
 }
 const rows = franchiseCompletionReport();
 const total = rows.reduce((a, r) => a + r.complete, 0);
-const report = `# Global franchise completion report\n\nGenerated from the central catalog by \`npm run audit:catalog -- --write\`. Counts are actual records, not promises of completion.\n\n| Franchise | Legacy adapters | Research only | Identity reviewed | Individual image searches | Cleared portraits | Complete | Shortfall to 35 |\n|---|---:|---:|---:|---:|---:|---:|---:|\n${rows.map((r) => `| ${r.franchise} | ${r.legacy} | ${r.researchOnly} | ${r.identityReviewed} | ${r.imageSearched} | ${r.portraitComplete} | ${r.complete} | ${r.shortfall} |`).join('\n')}\n\n**${total}/315 minimum fully complete; ${globalCharacters.length} central records; ${characters.length} legacy gameplay adapters.** Other legacy franchises are retained, but do not count toward the nine-franchise target.\n\nIdentity-reviewed means an introduction/cast source was inspected, not a complete biography/ability certification. No franchise is certified below its target. None of the official image candidates currently has established redistribution permission. No external candidates were downloaded or bound to runtime images. Legacy fan art/generic vectors count as zero cleared portraits. Research-only entries have no portrait slots or invented gameplay abilities and are not selectable in games. This report does not certify the independent Anime Ball gate.\n\n## Outstanding blockers by record\n\n${globalCharacters.map((c) => `- **${c.name}** (${c.id}): ${completionBlockers(c).join(', ') || 'none'}`).join('\n')}\n`;
+const report = `# Global franchise completion report\n\nGenerated from the central catalog by \`npm run audit:catalog -- --write\`. Counts are actual records, not promises of completion.\n\n| Franchise | Legacy adapters | Research only | Identity reviewed | Individual image searches | Cleared portraits | Complete | Shortfall to ${globalRosterTarget.minPerFranchise} |\n|---|---:|---:|---:|---:|---:|---:|---:|\n${rows.map((r) => `| ${r.franchise} | ${r.legacy} | ${r.researchOnly} | ${r.identityReviewed} | ${r.imageSearched} | ${r.portraitComplete} | ${r.complete} | ${r.shortfall} |`).join('\n')}\n\n**${total}/${globalRosterTarget.minimum} minimum fully complete; ${globalCharacters.length} central records; ${characters.length} legacy gameplay adapters.** Other legacy franchises are retained, but do not count toward the nine-franchise target.\n\nIdentity-reviewed means an introduction/cast source was inspected, not a complete biography/ability certification. No franchise is certified below its target. None of the official image candidates currently has established redistribution permission. No external candidates were downloaded or bound to runtime images. Legacy fan art/generic vectors count as zero cleared portraits. Research-only entries have no portrait slots or invented gameplay abilities and are not selectable in games. This report does not certify the independent Anime Ball gate.\n\n## Outstanding blockers by record\n\n${globalCharacters.map((c) => `- **${c.name}** (${c.id}): ${completionBlockers(c).join(', ') || 'none'}`).join('\n')}\n`;
 if (process.argv.includes('--write')) writeFileSync('docs/GLOBAL-ROSTER-REPORT.md', report);
 console.table(rows);
 console.log(
-  `${total}/315 complete; ${errors.length} structural errors. Acceptance ${total >= 315 && rows.every((r) => r.complete >= 35 && r.complete <= 45) ? 'MET' : 'NOT MET'}.`,
+  `${total}/${globalRosterTarget.minimum} complete; ${errors.length} structural errors. Acceptance ${total >= globalRosterTarget.minimum && rows.every((r) => r.complete >= globalRosterTarget.minPerFranchise && r.complete <= globalRosterTarget.maxPerFranchise) ? 'MET' : 'NOT MET'}.`,
 );
 if (errors.length) {
   console.error(errors.join('\n'));
@@ -68,6 +69,10 @@ if (errors.length) {
 }
 if (
   process.argv.includes('--require-complete') &&
-  rows.some((r) => r.complete < 35 || r.complete > 45)
+  rows.some(
+    (r) =>
+      r.complete < globalRosterTarget.minPerFranchise ||
+      r.complete > globalRosterTarget.maxPerFranchise,
+  )
 )
   process.exitCode = 1;

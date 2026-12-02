@@ -1,3 +1,7 @@
+import { chainsawProfiles } from './chainsawProfiles';
+import { rezeroProfiles } from './rezeroProfiles';
+import { soloProfiles } from './soloProfiles';
+import { jjkProfiles } from './jjkProfiles';
 import type { Franchise } from './franchises';
 import { requiredFranchises } from './franchises';
 import {
@@ -291,6 +295,10 @@ export function globalMetadata(
   row: { id: string; name: string; franchise: Franchise },
   legacySource?: string,
 ): Omit<GlobalCharacter, 'id' | 'name' | 'franchise'> {
+  const jjk = row.franchise === 'Jujutsu Kaisen' ? jjkProfiles[row.id] : undefined;
+  if (jjk) return { identityKey: `${row.franchise}::${row.id}`, ...jjk };
+  const solo = row.franchise === 'Solo Leveling' ? soloProfiles[row.id] : undefined;
+  if (solo) return { identityKey: `${row.franchise}::${row.id}`, ...solo };
   const facts = researchedFacts[row.id];
   const portrait = pendingPortrait(
     legacySource && ['gojo', 'goku'].includes(row.id) ? `./assets/${row.id}-portrait.png` : null,
@@ -300,6 +308,10 @@ export function globalMetadata(
     portrait.candidates = [facts.image];
     portrait.status = 'rights-pending';
   }
+  const rz = row.franchise === rezero ? rezeroProfiles[row.id] : undefined;
+  if (rz) return { identityKey: `${row.franchise}::${row.id}`, portrait, ...rz };
+  const csm = row.franchise === 'Chainsaw Man' ? chainsawProfiles[row.id] : undefined;
+  if (csm) return { identityKey: `${row.franchise}::${row.id}`, portrait, ...csm };
   return {
     identityKey: `${row.franchise}::${row.id}`,
     aliases: facts?.aliases || [],
@@ -349,26 +361,8 @@ const researchRows: {
     franchise: 'Death Note',
     description: researchedFacts['light-yagami'].description,
   },
-  {
-    id: 'subaru',
-    name: 'Natsuki Subaru',
-    franchise: rezero,
-    description: researchedFacts.subaru.description,
-  },
-  {
-    id: 'emilia',
-    name: 'Emilia',
-    franchise: rezero,
-    description: researchedFacts.emilia.description,
-  },
   ...(
     [
-      [
-        'pochita',
-        'Pochita',
-        'The Chainsaw Devil who contracts with Denji and becomes his heart.',
-        5,
-      ],
       [
         'makima',
         'Makima',
@@ -394,20 +388,7 @@ const researchRows: {
         'A rookie Public Safety Division 4 hunter. No invented Devil contract is assigned.',
         7,
       ],
-      ['hirokazu-arai', 'Hirokazu Arai', 'A rookie Public Safety Division 4 hunter.', 8],
       ['kishibe', 'Kishibe', 'Captain of Public Safety Special Division 4.', 9],
-      [
-        'angel-devil',
-        'Angel Devil',
-        'The Angel Devil listed in the official anime cast. Detailed powers require review.',
-        10,
-      ],
-      [
-        'akane-sawatari',
-        'Akane Sawatari',
-        'A former civilian Devil Hunter contracted with the Snake Devil.',
-        14,
-      ],
       [
         'katana-man',
         'Katana Man',
@@ -422,16 +403,6 @@ const researchRows: {
     description,
     image: `https://chainsawman.dog/tvseries/assets/img/chara/chara_${n}_stand.png`,
   })),
-  ...(
-    [
-      ['puck', 'Puck', 'A cat-like spirit accompanying Emilia.', 'c081.jpg'],
-      ['felt', 'Felt', 'A streetwise thief from the royal capital’s slums.', 'c031.jpg'],
-      ['reinhard', 'Reinhard', 'A red-haired royal knight known as the Sword Saint.', 'c041.jpg'],
-      ['elsa', 'Elsa', 'A black-haired woman involved in the stolen-insignia incident.'],
-      ['rom', 'Rom', 'An elderly giant who runs the loot house and cares for Felt.', 'c061.jpg'],
-      ['kadomon', 'Kadomon', 'A scar-faced fruit merchant and family man in the royal capital.'],
-    ] as const
-  ).map(([id, name, description]) => ({ id, name, franchise: rezero, description })),
 ];
 export const researchOnlyCharacters: GlobalCharacter[] = researchRows.map((row) => {
   const metadata = globalMetadata(row);

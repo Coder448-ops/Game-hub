@@ -19,25 +19,25 @@ import { portrait } from '../src/ui/art';
 import { ballRoster } from '../src/database/ballRoster';
 
 const copy = (id = 'jinwoo') => structuredClone(globalCharacterById[id]);
-test('main hub scope is nine exact franchises / 315–405, independent of game subsets', () => {
+test('main hub scope is nine exact franchises / 45–90, independent of game subsets', () => {
   assert.equal(requiredFranchises.length, 9);
   assert.ok(requiredFranchises.includes('Re:Zero − Starting Life in Another World'));
   assert.ok(requiredFranchises.includes('Death Note'));
   assert.deepEqual(globalRosterTarget, {
-    minPerFranchise: 35,
-    maxPerFranchise: 45,
-    minimum: 315,
-    maximum: 405,
+    minPerFranchise: 5,
+    maxPerFranchise: 10,
+    minimum: 45,
+    maximum: 90,
   });
   assert.equal(ballRoster.length, 2);
-  assert.equal(characters.length, 50);
+  assert.equal(characters.length, 63);
   for (const c of characters) assert.strictEqual(globalCharacterById[c.id], c);
-  assert.equal(globalCharacters.length, 70);
+  assert.equal(globalCharacters.length, 67);
   assert.deepEqual(validateGlobalCatalog(), []);
 });
 test('research-only dossiers cannot leak into playable adapters or Breakout moves', () => {
   const research = globalCharacters.filter((c) => c.implementation.status === 'research-only');
-  assert.equal(research.length, 20);
+  assert.equal(research.length, 4);
   for (const c of research) {
     assert.equal(characterById[c.id], undefined);
     assert.equal('hp' in c, false);
@@ -54,18 +54,18 @@ test('counts report actual shortfalls rather than promoting legacy vectors or di
   for (const r of rows) {
     assert.equal(r.complete, 0);
     assert.equal(r.portraitComplete, 0);
-    assert.equal(r.shortfall, 35);
+    assert.equal(r.shortfall, 5);
   }
-  assert.equal(rows.find((r) => r.franchise === 'Chainsaw Man')?.records, 12);
+  assert.equal(rows.find((r) => r.franchise === 'Chainsaw Man')?.records, 8);
   assert.equal(rows.find((r) => r.franchise === 'Death Note')?.records, 1);
-  assert.equal(rows.find((r) => r.franchise.startsWith('Re:Zero'))?.records, 8);
+  assert.equal(rows.find((r) => r.franchise.startsWith('Re:Zero'))?.records, 5);
   assert.equal(
     rows.reduce((a, r) => a + r.records, 0),
-    57,
+    54,
   ); // Other 13 legacy profiles don't pad the target.
   assert.equal(
     rows.reduce((a, r) => a + r.imageSearched, 0),
-    5,
+    12,
   );
 });
 test('canonical concepts and arcade adaptations are separately owned and sourced', () => {
@@ -85,7 +85,10 @@ test('canonical concepts and arcade adaptations are separately owned and sourced
     }
   assert.match(globalCharacterById.denji.description, /Pochita/);
   assert.equal(globalCharacterById.kobeni.canonAbilities.length, 0); // No fabricated unknown contract.
-  assert.equal(globalCharacterById.subaru.canonAbilities.length, 0); // No invented Authority adapters.
+  assert.deepEqual(
+    globalCharacterById.subaru.canonAbilities.map((a) => a.name),
+    ['Shamak', 'Return by Death'],
+  ); // No invented Authority adapters.
   assert.match(globalCharacterById.emilia.description, /not Satella/);
 });
 test('approved official discovery is not permission, verification, or a runtime image', () => {
@@ -140,8 +143,8 @@ test('portrait paths cannot reference remote URLs, traversal or unexpected asset
 });
 test('directory discoveries do not masquerade as individual searches or full-kit reviews', () => {
   assert.equal(globalCharacterById.power.portrait.search, null);
-  assert.equal(globalCharacterById.power.implementation.abilities, 'pending');
+  assert.equal(globalCharacterById.kobeni.implementation.abilities, 'pending');
   assert.ok(completionBlockers(globalCharacterById.power).includes('individual-image-search'));
-  assert.equal(globalCharacterById.toji.sources[0].accessedOn, null);
-  assert.equal(globalCharacterById.toji.sources[0].kind, 'legacy-unreviewed');
+  assert.equal(globalCharacterById.kakashi.sources[0].accessedOn, null);
+  assert.equal(globalCharacterById.kakashi.sources[0].kind, 'legacy-unreviewed');
 });

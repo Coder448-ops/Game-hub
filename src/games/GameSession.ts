@@ -7,6 +7,7 @@ import { BrowserInput } from '../input/BrowserInput';
 import { saves } from '../platform/SaveStore';
 import { checkpoints } from '../platform/Checkpoints';
 import { sound } from '../platform/Sound';
+import { parseBreakoutCheckpoint } from './breakout/checkpoint';
 export type World = AnimeBallWorld | BreakoutGame;
 export interface SessionOptions {
   game: Game;
@@ -76,7 +77,10 @@ export class GameSession {
       const w = new BreakoutGame(options.match.characters[0], undefined, {
         ...saves.data.settings.dropWeights,
       });
-      if (snapshot) Object.assign(w, snapshot);
+      if (snapshot) {
+        const restored = parseBreakoutCheckpoint(snapshot, w.character);
+        if (restored) Object.assign(w, restored);
+      }
       const renderer = new BreakoutRenderer(canvas);
       world = w;
       render = () => renderer.render(w);

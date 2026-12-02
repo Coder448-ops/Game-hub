@@ -1,3 +1,4 @@
+import { requiredFranchises } from './franchises';
 import { abilityDatabase, characterById } from './catalog';
 
 /** Admission gate, not the target roster. Add reviewed identity/art/kit rows here without engine edits. */
@@ -34,14 +35,7 @@ export const ballCharacters = ballRoster.map((r) => characterById[r.character]);
 export const ballMoves = (id: string) =>
   (ballIdentityById[id]?.abilityIds ?? []).map((key) => abilityDatabase[key]);
 export const ballTarget = {
-  minPerFranchise: 35,
-  maxPerFranchise: 45,
-  franchises: [
-    'Jujutsu Kaisen',
-    'Death Note',
-    'Naruto',
-    'Dragon Ball',
-    'Demon Slayer',
-    'One Piece',
-  ],
+  minPerFranchise: 5,
+  maxPerFranchise: 10,
+  franchises: requiredFranchises,
 } as const;

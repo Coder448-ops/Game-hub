@@ -37,7 +37,12 @@ const block = (id: number, x: number, kind: Brick['kind'] = 'normal'): Brick => 
 test('destruction chains earn bounded score multipliers and time out', () => {
   const w = new BreakoutGame('gojo');
   w.bricks = Array.from({ length: 8 }, (_, i) => block(i, 100 + i * 85));
-  w.applyAbility({ ...abilities.find((a) => a.effect === 'disc')!, damage: 30 });
+  w.applyAbility({
+    ...abilities.find(
+      (a) => a.effect === 'disc' && !['naruto:rasenshuriken', 'beatrice:minya'].includes(a.id),
+    )!,
+    damage: 30,
+  });
   assert.equal(w.combo, 8);
   assert.equal(w.bestCombo, 8);
   assert.equal(w.multiplier, 2);

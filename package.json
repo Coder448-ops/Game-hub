@@ -14,7 +14,9 @@
     "format": "prettier --write src tests scripts *.ts *.json desktop .github",
     "format:check": "prettier --check src tests scripts *.ts *.json desktop .github",
     "audit:catalog": "tsx scripts/audit-global-catalog.ts",
-    "check:global-completion": "tsx scripts/audit-global-catalog.ts --built --require-complete"
+    "check:global-completion": "tsx scripts/audit-global-catalog.ts --built --require-complete",
+    "test:mutations": "node scripts/check-gameplay-mutations.mjs",
+    "test:mutations:browser": "node scripts/check-browser-mutation.mjs"
   },
   "main": "desktop/main.cjs",
   "devDependencies": {

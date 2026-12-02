@@ -4,7 +4,7 @@ Generated from the central catalog by `npm run audit:catalog -- --write`. Counts
 
 | Franchise | Legacy adapters | Research only | Identity reviewed | Individual image searches | Cleared portraits | Complete | Shortfall to 35 |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Jujutsu Kaisen | 7 | 0 | 0 | 0 | 0 | 0 | 35 |
+| Jujutsu Kaisen | 7 | 0 | 7 | 7 | 0 | 0 | 35 |
 | Death Note | 0 | 1 | 1 | 1 | 0 | 0 | 35 |
 | Naruto | 8 | 0 | 0 | 0 | 0 | 0 | 35 |
 | Dragon Ball | 7 | 0 | 0 | 0 | 0 | 0 | 35 |
@@ -20,13 +20,13 @@ Identity-reviewed means an introduction/cast source was inspected, not a complet
 
 ## Outstanding blockers by record
 
-- **Satoru Gojo** (gojo): identity-review, ability-review, source-review, individual-image-search, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
-- **Ryomen Sukuna** (sukuna): identity-review, ability-review, source-review, individual-image-search, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
-- **Yuji Itadori** (yuji): identity-review, ability-review, source-review, individual-image-search, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
-- **Megumi Fushiguro** (megumi): identity-review, ability-review, source-review, individual-image-search, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
-- **Yuta Okkotsu** (yuta): identity-review, ability-review, source-review, individual-image-search, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
-- **Toji Fushiguro** (toji): identity-review, ability-review, source-review, individual-image-search, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
-- **Mahito** (mahito): identity-review, ability-review, source-review, individual-image-search, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
+- **Satoru Gojo** (gojo): ability-review, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
+- **Ryomen Sukuna** (sukuna): ability-review, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
+- **Yuji Itadori** (yuji): ability-review, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
+- **Megumi Fushiguro** (megumi): ability-review, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
+- **Yuta Okkotsu** (yuta): ability-review, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
+- **Toji Fushiguro** (toji): ability-review, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
+- **Mahito** (mahito): ability-review, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
 - **Goku** (goku): identity-review, ability-review, source-review, individual-image-search, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
 - **Vegeta** (vegeta): identity-review, ability-review, source-review, individual-image-search, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation
 - **Gohan** (gohan): identity-review, ability-review, source-review, individual-image-search, local-portrait, image-assignment-and-rights, redistribution-permission, image-validation

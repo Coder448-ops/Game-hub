@@ -1,3 +1,7 @@
+import { chainsawRoster } from './chainsawRoster';
+import { rezeroRoster } from './rezeroRoster';
+import { soloRoster } from './soloRoster';
+import { breakoutDescriptions } from './breakoutDescriptions';
 import { globalMetadata, researchOnlyCharacters } from './globalResearch';
 import type { GlobalCharacter } from './profileSchema';
 import type { Ability, Appearance, Character, Effect, Franchise, Rarity } from './schema';
@@ -12,7 +16,7 @@ type Move = [
   description: string,
   options?: Partial<Ability>,
 ];
-interface Authored {
+export interface Authored {
   id: string;
   name: string;
   franchise: Franchise;
@@ -37,6 +41,9 @@ const jj = 'Jujutsu Kaisen',
   bl = 'Bleach';
 // Every name below is authored, never sampled or assembled at runtime.
 const authored: Authored[] = [
+  ...soloRoster,
+  ...rezeroRoster,
+  ...chainsawRoster,
   {
     id: 'gojo',
     name: 'Satoru Gojo',
@@ -148,7 +155,7 @@ const authored: Authored[] = [
         16,
         42,
         'Mythic',
-        'A charged flame arrow. Requires landing both Dismantle and Cleave first.',
+        'A charged flame arrow after slashing preparation. Legacy duel hit-marks are a stricter arcade gate, not a literal canon condition.',
         { windup: 1, requires: ['dismantle', 'cleave'], radius: 75, color: '#ffa25d' },
       ],
       [
@@ -185,7 +192,12 @@ const authored: Authored[] = [
         7,
         'Common',
         'A physical blow followed by a delayed cursed-energy impact.',
-        { duration: 0.35, range: 92 },
+        {
+          duration: 0.35,
+          range: 92,
+          breakoutDescription:
+            'Arcade adaptation: strike the lowest live block, then deliver one delayed impact to that same block after 0.35 seconds. It never retargets a destroyed block.',
+        },
       ],
       [
         'Black Flash',
@@ -195,7 +207,12 @@ const authored: Authored[] = [
         22,
         'Epic',
         'Timing adaptation: only available briefly after another successful hit.',
-        { requires: ['recent-hit'], range: 160 },
+        {
+          requires: ['recent-hit'],
+          range: 160,
+          breakoutDescription:
+            'Arcade timing challenge: arms a 0.25-second window for one amplified physical ball impact. A miss expires without damage. Canon Black Flash cannot be guaranteed at will.',
+        },
       ],
     ],
   },
@@ -220,8 +237,13 @@ const authored: Authored[] = [
         10,
         25,
         'Rare',
-        'Summons two hounds that pursue and strike opponents.',
-        { duration: 6 },
+        'End-of-season-one loadout: the surviving Divine Dog: Totality, not two restored dogs.',
+        {
+          name: 'Divine Dog: Totality',
+          duration: 6,
+          breakoutDescription:
+            'Arcade adaptation: adds one temporary companion ball representing the surviving Totality shikigami. The destroyed white dog is not restored.',
+        },
       ],
       [
         'Nue',
@@ -239,8 +261,13 @@ const authored: Authored[] = [
         24,
         60,
         'Mythic',
-        'A shadow zone hinders movement and produces repeated shadow strikes.',
-        { duration: 4, radius: 190 },
+        'An incomplete domain enhances shadow manipulation and shikigami manifestation; no completed barrier or sure-hit.',
+        {
+          duration: 4,
+          radius: 190,
+          breakoutDescription:
+            'Arcade adaptation: a shadow field releases three temporary companion balls over time. They must physically collide with blocks; the field itself deals no guaranteed damage.',
+        },
       ],
     ],
   },
@@ -266,7 +293,11 @@ const authored: Authored[] = [
         32,
         'Legendary',
         'Manifest Rika as a temporary attacking ally.',
-        { duration: 6 },
+        {
+          duration: 6,
+          breakoutDescription:
+            'JJK 0 arcade adaptation: adds one temporary physical companion ball representing the bound Rika Orimoto before her release. It is not a later five-minute storage mode.',
+        },
       ],
       [
         'Cursed Speech',
@@ -321,7 +352,11 @@ const authored: Authored[] = [
         18,
         'Epic',
         'A cursed-tool thrust dispels an enemy barrier on contact.',
-        { range: 110 },
+        {
+          range: 110,
+          breakoutDescription:
+            'Arcade tool adaptation: a narrow thrust hits a block along its path and dispels only boss bullets intersecting that path. It is not a screen-wide erasure spell.',
+        },
       ],
       [
         'Chain of a Thousand Miles',
@@ -351,13 +386,17 @@ const authored: Authored[] = [
     moves: [
       [
         'Idle Transfiguration',
-        'drain',
+        'melee',
         26,
         6,
         22,
         'Epic',
-        'A touch-based soul attack that drains health at close range.',
-        { range: 85 },
+        'A touch-based soul reshaping attack, not health absorption.',
+        {
+          range: 85,
+          breakoutDescription:
+            'Arcade adaptation: reshapes one lowest live block with a contact strike. No life-steal, safety meter or healing is granted.',
+        },
       ],
       [
         'Soul Multiplicity',
@@ -366,7 +405,11 @@ const authored: Authored[] = [
         8,
         25,
         'Rare',
-        'Launches a compressed transfigured-soul mass.',
+        'Combines transfigured souls; Body Repel uses their rejection to drive an extended mass attack.',
+        {
+          breakoutDescription:
+            'Arcade Body Repel adaptation: a directed mass strike from the paddle to a target block, not an omnidirectional explosion. The stored Soul Multiplicity ID is retained for saves.',
+        },
       ],
       [
         'Self-Embodiment of Perfection',
@@ -1223,7 +1266,7 @@ const authored: Authored[] = [
       ['Shambles', 'teleport', 0, 7, 20, 'Rare', 'Spatially repositions behind a nearby foe.'],
       [
         'Gamma Knife',
-        'drain',
+        'melee',
         43,
         10,
         32,
@@ -2120,7 +2163,7 @@ const authored: Authored[] = [
         12,
         29,
         'Rare',
-        'Calls temporary shadow soldiers into the duel adaptation.',
+        'Extracts shadows from defeated enemies; temporary block-remnant companions are an explicitly nonliteral arcade analogy.',
         { duration: 6 },
       ],
       [
@@ -2130,7 +2173,7 @@ const authored: Authored[] = [
         8,
         18,
         'Epic',
-        'Relocates behind an opponent using shadow movement.',
+        'Before full Monarch inheritance, exchanges places with a deployed shadow soldier; a shadow destination is required.',
       ],
       [
         'Ruler’s Authority',
@@ -2180,12 +2223,12 @@ const authored: Authored[] = [
       ],
       [
         'Blood Consumption',
-        'drain',
+        'heal',
         27,
         8,
         24,
         'Rare',
-        'A close-range strike recovers health through blood consumption.',
+        'Drinking sufficient blood supports recovery. Not a damaging touch or automatic life-steal.',
         { range: 90 },
       ],
     ],
@@ -2392,7 +2435,7 @@ export const characters: Character[] = authored.map((row) => {
         knockback: 180,
         rarity,
         description,
-        breakoutDescription: breakoutText[effect],
+        breakoutDescription: breakoutDescriptions[id] || breakoutText[effect],
         source,
         review: row.checked ? 'checked' : 'pending',
         ...defaults[effect],
@@ -2425,7 +2468,10 @@ export const characters: Character[] = authored.map((row) => {
     art: ['gojo', 'goku'].includes(row.id) ? 'original-fan-sprite' : 'original-fan-vector',
     passive: {
       name: row.style,
-      description: 'Paddle handling is a balanced arcade adaptation, not a canon ability.',
+      description:
+        row.id === 'subaru'
+          ? 'Return by Death arcade passive: once per stage, a lost ball resets the whole stage to its fixed start, undoing progress and score gained within it. Death-triggered, never a manual heal. The one-retry cap is noncanonical balance.'
+          : 'Paddle handling is a balanced arcade adaptation, not a canon ability.',
       paddleWidth: Math.round(114 + (row.hp - 190) * 0.13),
       paddleSpeed: Math.round(row.speed * 2.1),
     },
@@ -2440,7 +2486,10 @@ export const franchises = [...new Set(characters.map((c) => c.franchise))];
 export const rosterFor = (id: string) => characterById[id].abilities.map((a) => abilityDatabase[a]);
 
 /** Single global database: game adapters above are the same objects, not duplicated profiles. */
-export const globalCharacters: GlobalCharacter[] = [...characters, ...researchOnlyCharacters];
+export const globalCharacters: GlobalCharacter[] = [
+  ...characters,
+  ...researchOnlyCharacters.filter((c) => !characterById[c.id]),
+];
 export const globalCharacterById = Object.fromEntries(
   globalCharacters.map((c) => [c.id, c]),
 ) as Record<string, GlobalCharacter>;

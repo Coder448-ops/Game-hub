@@ -4,8 +4,10 @@ import { abilities, characterById, rosterFor } from '../src/database/catalog';
 import { CombatWorld } from '../src/engine/CombatWorld';
 import { profiles } from '../src/engine/BotBrain';
 import { emptyFrame } from '../src/input/InputState';
+// This suite checks the legacy dispatch/resource contract, not character-specific canon kits.
+// The launchable games have their own effect, collision, timing and browser tests.
 for (const a of abilities)
-  test(`${characterById[a.owner].name} — ${a.name}: owned slot executes, spends energy and respects cooldown`, () => {
+  test(`legacy dispatcher — ${a.owner}: ${a.name}: exact cost, cooldown and rejected-recast invariants`, () => {
     const world = new CombatWorld({
       characters: [a.owner, a.owner === 'goku' ? 'gojo' : 'goku'],
       mode: 'local',
@@ -20,38 +22,39 @@ for (const a of abilities)
     target.y = 330;
     actor.hp -= 50;
     actor.lastHit = 0;
-    actor.marks[`${a.owner}:dismantle`] = 0;
-    actor.marks[`${a.owner}:cleave`] = 0;
+    for (const required of a.requires ?? []) actor.marks[`${a.owner}:${required}`] = 0;
     const slot = characterById[a.owner].abilities.indexOf(a.id);
-    assert.ok(world.tryCast(actor, slot));
-    assert.ok(actor.cooldowns[slot] > 0);
-    assert.equal(actor.lastAbility, a.id);
-    assert.ok(actor.energy <= 100 - a.cost + 6);
-    assert.equal(world.tryCast(actor, slot), false);
-    const physical = () =>
-      target.hp < target.maxHp ||
-      actor.hp > actor.maxHp - 50 ||
-      actor.x !== 500 ||
-      actor.y !== 330 ||
-      world.shots.length > 0 ||
-      world.fields.length > 0 ||
-      world.summons.length > 0 ||
-      ['barrier', 'reflect', 'instinct', 'transform'].some((k) => actor.statuses[k] > 0) ||
-      target.statuses.stun > 0;
-    let acted = !!physical();
-    for (let i = 0; i < 150; i++) {
-      world.update(1 / 60);
-      acted ||= !!physical();
+    assert.equal(world.tryCast(actor, slot), true);
+    // Direct hits refund 3 energy each. Check that rule exactly, not a loose upper bound.
+    const hits = world.events.filter((e) => e.type === 'hit').length;
+    assert.equal(actor.energy, Math.min(100, 100 - a.cost + 3 * hits));
+    assert.equal(actor.cooldowns[slot], a.cooldown);
+    assert.equal(actor.casting, a.windup);
+    assert.equal(world.events.filter((e) => e.type === 'cast' && e.ability?.id === a.id).length, 1);
+    if (a.windup > 0) {
+      assert.equal(world.casts.length, 1);
+      assert.equal(world.casts[0].remaining, a.windup);
+      assert.equal(target.hp, target.maxHp, 'a charged cast cannot damage before windup resolves');
     }
-    assert.ok(acted, 'The ability must change actual gameplay state');
-    assert.ok(Number.isFinite(actor.hp) && Number.isFinite(target.hp));
-    assert.ok(
-      world.visuals.length ||
-        world.fields.length ||
-        world.shots.length ||
-        world.summons.length ||
-        actor.lastAbility === a.id,
-    );
+    const energy = actor.energy,
+      hp = target.hp,
+      casts = world.casts.length;
+    assert.equal(world.tryCast(actor, slot), false);
+    assert.equal(actor.energy, energy);
+    assert.equal(actor.cooldowns[slot], a.cooldown);
+    assert.equal(target.hp, hp);
+    assert.equal(world.casts.length, casts);
+    world.update(1 / 60);
+    assert.ok(Math.abs(actor.cooldowns[slot] - (a.cooldown - 1 / 60)) < 1e-9);
+    actor.cooldowns[slot] = 0;
+    actor.casting = 0;
+    actor.energy = 0;
+    if (a.cost > 0) {
+      assert.equal(world.tryCast(actor, slot), false);
+      assert.equal(actor.energy, 0);
+      assert.equal(actor.cooldowns[slot], 0);
+      assert.equal(world.events.at(-1)?.reason, 'NOT ENOUGH ENERGY');
+    }
   });
 test('unused slots do nothing; other fighters never execute unowned moves', () => {
   const w = new CombatWorld({

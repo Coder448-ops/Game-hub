@@ -408,7 +408,8 @@ export class CombatWorld {
         break;
       }
       case 'summon': {
-        for (let i = 0; i < 2; i++)
+        const count = ['megumi:divine-dogs', 'yuta:rika'].includes(a.id) ? 1 : 2;
+        for (let i = 0; i < count; i++)
           this.summons.push({
             id: this.nextId++,
             owner: f.id,

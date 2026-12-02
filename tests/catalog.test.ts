@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { characters, abilities, characterById, rosterFor } from '../src/database/catalog';
 import { validateCatalog } from '../src/database/validate';
 import { rollGlobalDrop, rarityWeights } from '../src/database/drops';
-test('legacy game-adapter subset preserves 50 authored identities and stable IDs', () => {
-  assert.equal(characters.length, 50);
-  assert.equal(new Set(characters.map((c) => c.id)).size, 50);
+test('legacy game-adapter subset preserves 50 legacy identities plus thirteen source-backed Solo Leveling/Re:Zero/Chainsaw Man kits and stable IDs', () => {
+  assert.equal(characters.length, 63);
+  assert.equal(new Set(characters.map((c) => c.id)).size, 63);
   assert.ok(!characters.some((c) => ['Ren Kuro', 'Akari', 'Kaito', 'Yuki'].includes(c.name)));
   assert.deepEqual(validateCatalog(), []);
 });

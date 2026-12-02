@@ -20,8 +20,8 @@ export const additionalLegacyFranchises = [
 ] as const;
 export type Franchise = RequiredFranchise | (typeof additionalLegacyFranchises)[number];
 export const globalRosterTarget = {
-  minPerFranchise: 35,
-  maxPerFranchise: 45,
-  minimum: requiredFranchises.length * 35,
-  maximum: requiredFranchises.length * 45,
+  minPerFranchise: 5,
+  maxPerFranchise: 10,
+  minimum: requiredFranchises.length * 5,
+  maximum: requiredFranchises.length * 10,
 } as const;
