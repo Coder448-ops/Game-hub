@@ -1,9 +1,16 @@
 {
-  "name": "Anime Ball vs Anime Ball",
-  "short_name": "Ball vs Ball",
+  "name": "Anime Ball \u2014 The Physics Collection",
+  "short_name": "Anime Ball",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#111316",
-  "theme_color": "#111316",
-  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+  "background_color": "#090b13",
+  "theme_color": "#090b13",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

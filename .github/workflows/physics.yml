@@ -7,12 +7,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
@@ -23,3 +23,26 @@ jobs:
           name: browser-diagnostics
           path: test-results/
           if-no-files-found: ignore
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run package:windows
+      - run: npm run test:windows
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-launch-evidence
+          path: test-results/windows/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AnimeBall-windows-x64
+          path: release/AnimeBall-win32-x64/

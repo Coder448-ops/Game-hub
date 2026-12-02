@@ -1,60 +1,113 @@
-export const balls = [
-  {
-    id: 'gojo',
-    name: 'Gojo',
-    series: 'Jujutsu Kaisen',
-    color: '#a6a0f5',
-    image: './balls/gojo.svg',
-  },
-  { id: 'goku', name: 'Goku', series: 'Dragon Ball', color: '#efa866', image: './balls/goku.svg' },
-  { id: 'naruto', name: 'Naruto', series: 'Naruto', color: '#eec45f', image: './balls/naruto.svg' },
-  { id: 'luffy', name: 'Luffy', series: 'One Piece', color: '#ec8d8a', image: './balls/luffy.svg' },
-] as const;
-export type BallSkin = (typeof balls)[number];
-// These are visual skins, not powers or unequal combat stats.
-export interface Preferences {
-  picks: [string, string];
-  angles: [number, number];
-  sound: boolean;
-  trails: boolean;
+export interface BallSkin {
+  id: string;
+  name: string;
+  title: string;
+  color: string;
+  image: string;
+  radius: number;
+  density: number;
+  restitution: number;
+  friction: number;
 }
-export const defaults = (): Preferences => ({
-  picks: ['gojo', 'goku'],
-  angles: [25, 205],
-  sound: false,
+export const balls: readonly BallSkin[] = [
+  {
+    id: 'violet',
+    name: 'Violet Oracle',
+    title: 'SIGIL / ARCANE CERAMIC',
+    color: '#af86ff',
+    image: './balls/violet.svg',
+    radius: 34,
+    density: 1.2,
+    restitution: 0.93,
+    friction: 0.07,
+  },
+  {
+    id: 'ember',
+    name: 'Ember Runner',
+    title: 'NINJA / WOVEN RESIN',
+    color: '#ffad66',
+    image: './balls/ember.svg',
+    radius: 30,
+    density: 0.85,
+    restitution: 0.89,
+    friction: 0.12,
+  },
+  {
+    id: 'jade',
+    name: 'Jade Ronin',
+    title: 'RONIN / LACQUERED JADE',
+    color: '#5fe6c8',
+    image: './balls/jade.svg',
+    radius: 38,
+    density: 1.6,
+    restitution: 0.83,
+    friction: 0.16,
+  },
+  {
+    id: 'solar',
+    name: 'Solar Wyrm',
+    title: 'DRAGON / GOLD ALLOY',
+    color: '#f7d675',
+    image: './balls/solar.svg',
+    radius: 40,
+    density: 2,
+    restitution: 0.9,
+    friction: 0.09,
+  },
+  {
+    id: 'coral',
+    name: 'Coral Voyager',
+    title: 'PIRATE / CORAL GLASS',
+    color: '#ff789b',
+    image: './balls/coral.svg',
+    radius: 32,
+    density: 1,
+    restitution: 0.96,
+    friction: 0.06,
+  },
+  {
+    id: 'shade',
+    name: 'Midnight Echo',
+    title: 'SHADOW / OBSIDIAN',
+    color: '#80aaff',
+    image: './balls/shade.svg',
+    radius: 28,
+    density: 2.3,
+    restitution: 0.87,
+    friction: 0.1,
+  },
+];
+export const skinById = (id: string) => balls.find((b) => b.id === id) ?? balls[0];
+export interface Preferences {
+  muted: boolean;
+  effectsVolume: number;
+  uiVolume: number;
+  trails: boolean;
+  shake: boolean;
+}
+export const defaultPreferences = (): Preferences => ({
+  muted: false,
+  effectsVolume: 0.45,
+  uiVolume: 0.3,
   trails: true,
+  shake: true,
 });
 export function loadPreferences(): Preferences {
-  const result = defaults();
+  const p = defaultPreferences();
   try {
-    const raw = JSON.parse(localStorage.getItem('anime-ball-physics-v1') ?? 'null');
-    if (
-      raw &&
-      Array.isArray(raw.picks) &&
-      raw.picks.length === 2 &&
-      raw.picks.every((id: unknown) => balls.some((b) => b.id === id)) &&
-      raw.picks[0] !== raw.picks[1]
-    )
-      result.picks = raw.picks;
-    if (
-      Array.isArray(raw?.angles) &&
-      raw.angles.length === 2 &&
-      raw.angles.every(
-        (a: unknown) => typeof a === 'number' && Number.isFinite(a) && a >= 0 && a <= 359,
-      )
-    )
-      result.angles = raw.angles;
-    if (typeof raw?.sound === 'boolean') result.sound = raw.sound;
-    if (typeof raw?.trails === 'boolean') result.trails = raw.trails;
-  } catch {
-    /* Storage is optional. */
-  }
-  return result;
+    const v = JSON.parse(localStorage.getItem('anime-lab-settings-v2') ?? 'null');
+    if (v) {
+      for (const k of ['muted', 'trails', 'shake'] as const)
+        if (typeof v[k] === 'boolean') p[k] = v[k];
+      for (const k of ['effectsVolume', 'uiVolume'] as const)
+        if (typeof v[k] === 'number' && Number.isFinite(v[k]))
+          p[k] = Math.max(0, Math.min(1, v[k]));
+    }
+  } catch {}
+  return p;
 }
-export function savePreferences(prefs: Preferences) {
+export function savePreferences(p: Preferences) {
   try {
-    localStorage.setItem('anime-ball-physics-v1', JSON.stringify(prefs));
-  } catch {
-    /* Play without persistent preferences. */
-  }
+    localStorage.setItem('anime-lab-settings-v2', JSON.stringify(p));
+  } catch {}
 }

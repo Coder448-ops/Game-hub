@@ -1,17 +1,11 @@
-# Design reference and scope
+# Mechanical reference and original implementation
 
-The requested search **“ball vs ball roblox”** was performed before replacing the application. The reference pages were read and a gameplay image was inspected; no downloaded reference image is shipped.
+The earlier internet research used the requested query **“ball vs ball roblox”** before implementation:
 
-- Official game: https://www.roblox.com/games/96510596525082/Ball-VS-Ball — ATYS3's Ball VS Ball, a choose-your-ball/watch format with automatic combat.
-- Beginner guide: https://www.sportskeeda.com/roblox-news/ball-vs-ball-a-beginner-s-guide — square court, initial direction selection, then passive rebounds.
-- Reference wiki: https://robolibrary.org/wikis/ball-vs-ball — aim once, watch the round unfold.
+- Official reference: https://www.roblox.com/games/96510596525082/Ball-VS-Ball
+- Gameplay overview: https://www.sportskeeda.com/roblox-news/ball-vs-ball-a-beginner-s-guide
+- Reference wiki: https://robolibrary.org/wikis/ball-vs-ball
 
-The user's explicit correction is decisive: **the balls do not fight; they just hit with physics.** Therefore this implementation does not reproduce the reference game's health, special abilities, attacks, rounds, trading, avatars, or competitive economy.
+Only the square arena, setup/launch and autonomous spectator format are used as mechanical inspiration. No reference code, branding, screenshots, sounds or artwork is shipped.
 
-## What was retained
-
-A flat light square court with dark rails; two visibly distinct balls; setting initial directions; watching independent physical motion after launch. Original local anime-style skins distinguish the balls without changing their physical properties.
-
-## What was removed
-
-The entire previous game hub, Breakout, ability database, combat engines, damage/health systems, game chooser, desktop packaging, and unrelated tests/documentation. There is one physics experience and no hidden second mode.
+This implementation is an original physics laboratory: material-dependent circle impulses, friction, damping, rotation and resting; configurable multi-ball setup; observational and physically scored modes. All six SVG designs are original anime-inspired spheres, not official franchise characters. The arena themes, interface and synthesized sounds are original.

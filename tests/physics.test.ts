@@ -6,201 +6,278 @@ import {
   STEP,
   EDGE,
   SIZE,
-  RADIUS,
-  INITIAL_SPEED,
-  direction,
+  MAX_SPEED,
+  kineticEnergy,
 } from '../src/physics';
-const near = (a: number, b: number, tolerance = 1e-7) =>
-  assert.ok(Math.abs(a - b) < tolerance, `${a} != ${b}`);
-function advance(w: PhysicsWorld, seconds: number) {
+import {
+  defaultConfig,
+  setCount,
+  applyPreset,
+  cloneConfig,
+  type Configuration,
+} from '../src/config';
+const near = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} != ${b}`);
+function config() {
+  const c = defaultConfig();
+  setCount(c, 2);
+  applyPreset(c, 'ideal');
+  c.balls.forEach((b) => Object.assign(b, { radius: 30, density: 1, spin: 0, speed: 200 }));
+  return c;
+}
+function run(w: PhysicsWorld, seconds: number) {
   for (let i = 0; i < Math.ceil(seconds / STEP); i++) w.step();
 }
+const energy = (w: PhysicsWorld) => w.discs.reduce((s, b) => s + kineticEnergy(b), 0);
+function headOn(c = config()) {
+  c.balls[0].x = 315;
+  c.balls[0].y = 360;
+  c.balls[0].angle = 0;
+  c.balls[1].x = 405;
+  c.balls[1].y = 360;
+  c.balls[1].angle = 180;
+  const w = new PhysicsWorld(c);
+  w.launch();
+  return w;
+}
 
-test('ready state stays frozen until one aim lock; launch cannot be re-aimed mid-run', () => {
-  const w = new PhysicsWorld(),
-    before = structuredClone(w.discs);
-  advance(w, 2);
-  assert.deepEqual(w.discs, before);
-  assert.equal(w.time, 0);
-  assert.equal(w.launch([25, 205]), true);
-  assert.equal(w.launch([90, 90]), false);
-  near(w.discs[0].vx, direction(25).vx);
-  near(w.discs[1].vy, direction(205).vy);
-  advance(w, 0.5);
-  assert.notDeepEqual(w.discs, before);
-  near(w.energy, INITIAL_SPEED ** 2);
+test('ready state frozen; launch locks and emits independent physical velocity from configured direction/speed', () => {
+  const c = config();
+  c.balls[0].angle = 90;
+  c.balls[0].speed = 123;
+  const w = new PhysicsWorld(c);
+  const initial = JSON.stringify(w);
+  run(w, 1);
+  assert.equal(JSON.stringify(w), initial);
+  assert.equal(w.launch(), true);
+  assert.equal(w.launch(), false);
+  near(w.discs[0].vx, 0);
+  near(w.discs[0].vy, 123);
 });
-
-test('head-on physical collision exchanges normal velocity and counts only one contact', () => {
-  const w = new PhysicsWorld();
-  w.launch([0, 180]);
-  Object.assign(w.discs[0], { x: 310, y: 360, vx: 200, vy: 0 });
-  Object.assign(w.discs[1], { x: 390, y: 360, vx: -100, vy: 0 });
-  const energy = w.energy;
-  w.step();
-  near(w.discs[0].vx, -100);
+test('equal-mass, perfectly elastic head-on contact exchanges velocity and counts once', () => {
+  const w = headOn();
+  run(w, 0.1);
+  const e = energy(w);
+  assert.equal(w.contacts, 1);
+  near(w.discs[0].vx, -200);
   near(w.discs[1].vx, 200);
-  near(w.energy, energy);
+  near(energy(w), e);
+  run(w, 0.1);
   assert.equal(w.contacts, 1);
-  near(w.peakImpact, 300);
-  advance(w, 0.2);
-  assert.equal(w.contacts, 1);
-  assert.ok(w.discs[0].x < w.discs[1].x - RADIUS * 2);
 });
-
-test('glancing collision conserves both momentum components and kinetic energy, and changes both directions', () => {
-  const w = new PhysicsWorld();
-  w.launch([0, 180]);
-  const [a, b] = w.discs;
-  Object.assign(a, { x: 320, y: 340, vx: 250, vy: 60 });
-  Object.assign(b, { x: 399, y: 360, vx: -180, vy: -40 });
-  const px = a.vx + b.vx,
-    py = a.vy + b.vy,
-    energy = w.energy;
-  w.step();
-  near(a.vx + b.vx, px);
-  near(a.vy + b.vy, py);
-  near(w.energy, energy);
-  assert.notEqual(a.vy, 60);
-  assert.notEqual(b.vy, -40);
-  assert.equal(w.contacts, 1);
-  assert.ok(Math.hypot(a.x - b.x, a.y - b.y) >= 2 * RADIUS - 1e-7);
-});
-
-test('separating overlaps repair geometry without another impulse, damage or contact', () => {
-  const w = new PhysicsWorld();
-  w.launch([0, 180]);
-  const [a, b] = w.discs;
-  Object.assign(a, { x: 320, y: 340, vx: -100, vy: 0 });
-  Object.assign(b, { x: 399, y: 340, vx: 100, vy: 0 });
-  w.step();
-  assert.equal(w.contacts, 0);
+test('unequal mass follows analytic one-dimensional impulse result and transfers momentum', () => {
+  const c = config();
+  c.balls[1].density = 3;
+  c.balls[1].speed = 0;
+  const w = headOn(c),
+    [a, b] = w.discs,
+    px = a.mass * a.vx + b.mass * b.vx,
+    e = energy(w);
+  run(w, 0.2);
   near(a.vx, -100);
   near(b.vx, 100);
-  near(Math.hypot(b.x - a.x, b.y - a.y), 84);
+  near(a.mass * a.vx + b.mass * b.vx, px);
+  near(energy(w), e);
 });
-
-test('coincident centers recover finite positions rather than NaN', () => {
-  const w = new PhysicsWorld();
-  w.launch([0, 180]);
-  Object.assign(w.discs[0], { x: 360, y: 360, vx: 0, vy: 0 });
-  Object.assign(w.discs[1], { x: 360, y: 360, vx: 0, vy: 0 });
+test('restitution .5 dissipates normal kinetic energy rather than creating it', () => {
+  const c = config();
+  c.balls.forEach((b) => (b.restitution = 0.5));
+  const w = headOn(c),
+    initial = energy(w);
+  run(w, 0.1);
+  near(w.discs[0].vx, -100);
+  near(w.discs[1].vx, 100);
+  near(energy(w), initial * 0.25);
+});
+test('glancing impact conserves both linear momentum components and kinetic energy without friction', () => {
+  const w = headOn();
+  Object.assign(w.discs[0], { x: 333, y: 350, vx: 250, vy: 40 });
+  Object.assign(w.discs[1], { x: 387, y: 370, vx: -150, vy: -30 });
+  const [a, b] = w.discs,
+    px = a.mass * a.vx + b.mass * b.vx,
+    py = a.mass * a.vy + b.mass * b.vy,
+    e = energy(w);
   w.step();
-  assert.deepEqual(
-    w.discs.map((d) => [d.x, d.y]),
-    [
-      [318, 360],
-      [402, 360],
-    ],
-  );
+  near(a.mass * a.vx + b.mass * b.vx, px);
+  near(a.mass * a.vy + b.mass * b.vy, py);
+  near(energy(w), e);
+  assert.notEqual(a.vy, 40);
+  assert.equal(w.contacts, 1);
+});
+test('surface friction exchanges tangential velocity and spin without increasing total kinetic energy', () => {
+  const w = headOn();
+  w.discs.forEach((b) => (b.friction = 0.4));
+  Object.assign(w.discs[0], { x: 333, y: 350, vx: 250, vy: 100 });
+  Object.assign(w.discs[1], { x: 387, y: 370, vx: -150, vy: -30 });
+  const e = energy(w);
+  w.step();
+  assert.ok(Math.abs(w.discs[0].omega) > 0.001);
+  assert.ok(energy(w) <= e + 1e-6);
+});
+test('separating overlaps receive geometry correction, not a repeated bounce', () => {
+  const w = headOn();
+  Object.assign(w.discs[0], { x: 335, y: 360, vx: -100, vy: 0 });
+  Object.assign(w.discs[1], { x: 385, y: 360, vx: 100, vy: 0 });
+  w.step();
+  near(w.discs[0].vx, -100);
+  near(w.discs[1].vx, 100);
+  assert.equal(w.contacts, 0);
+  assert.ok(w.discs[1].x - w.discs[0].x >= 59.999);
+});
+test('coincident centers resolve deterministically to finite, separated circles', () => {
+  const w = headOn();
+  w.discs.forEach((b) => Object.assign(b, { x: 360, y: 360, vx: 0, vy: 0 }));
+  w.step();
+  near(w.discs[0].x, 330, 0.001);
+  near(w.discs[1].x, 390, 0.001);
   assert.equal(w.contacts, 0);
 });
-
 for (const [axis, position, velocity] of [
-  ['x', EDGE + RADIUS + 1, -310],
-  ['x', SIZE - EDGE - RADIUS - 1, 310],
-  ['y', EDGE + RADIUS + 1, -310],
-  ['y', SIZE - EDGE - RADIUS - 1, 310],
+  ['x', 61, -300],
+  ['x', 659, 300],
+  ['y', 61, -300],
+  ['y', 659, 300],
 ] as const)
-  test(`${axis} wall at ${position}: reflects only the incoming component without losing speed`, () => {
-    const w = new PhysicsWorld();
-    w.launch([0, 180]);
-    const disc = w.discs[0];
-    disc.x = 180;
-    disc.y = 180;
-    disc.vx = 0;
-    disc.vy = 0;
-    disc[axis] = position;
-    disc[axis === 'x' ? 'vx' : 'vy'] = velocity;
-    const energy = w.energy;
+  test(`${axis} wall ${position}: reflects incoming normal component and keeps circle inside`, () => {
+    const w = headOn(),
+      a = w.discs[0];
+    Object.assign(a, { x: 200, y: 200, vx: 0, vy: 0 });
+    a[axis] = position;
+    a[axis === 'x' ? 'vx' : 'vy'] = velocity;
     w.step();
-    near(disc[axis === 'x' ? 'vx' : 'vy'], -velocity);
-    assert.equal(disc.walls, 1);
-    near(w.energy, energy);
-    assert.ok(disc.x >= EDGE + RADIUS && disc.x <= SIZE - EDGE - RADIUS);
-    assert.ok(disc.y >= EDGE + RADIUS && disc.y <= SIZE - EDGE - RADIUS);
+    near(a[axis === 'x' ? 'vx' : 'vy'], -velocity);
+    assert.equal(a.walls, 1);
+    assert.equal(w.wallCount, 1);
+    assert.ok(a.x >= 60 && a.x <= 660 && a.y >= 60 && a.y <= 660);
   });
-
-test('default directions produce actual ball contact, wall bounces and ongoing motion without a winner', () => {
-  const w = new PhysicsWorld();
-  w.launch([25, 205]);
-  advance(w, 8);
-  assert.ok(w.contacts > 0);
-  assert.ok(w.discs.every((d) => d.walls > 0));
-  assert.equal(w.phase, 'running');
-  assert.ok(w.discs.every((d) => d.distance > 1000));
-  near(w.energy, INITIAL_SPEED ** 2);
+test('corner impact reflects both axes and records each wall', () => {
+  const w = headOn(),
+    a = w.discs[0];
+  Object.assign(a, { x: 61, y: 61, vx: -300, vy: -300 });
+  w.step();
+  near(a.vx, 300);
+  near(a.vy, 300);
+  assert.equal(a.walls, 2);
 });
-
-for (const angles of [
-  [0, 180],
-  [25, 205],
-  [90, 270],
-  [38, 160],
-  [230, 325],
-  [359, 2],
-] as [number, number][])
-  test(`five-minute soak ${angles}: finite bounded discs, conserved energy and bounded visual history`, () => {
-    const w = new PhysicsWorld();
-    w.launch(angles);
-    const energy = w.energy;
-    advance(w, 300);
-    for (const d of w.discs) {
-      assert.ok([d.x, d.y, d.vx, d.vy, d.angle].every(Number.isFinite));
-      assert.ok(d.x >= EDGE + RADIUS && d.x <= SIZE - EDGE - RADIUS);
-      assert.ok(d.y >= EDGE + RADIUS && d.y <= SIZE - EDGE - RADIUS);
-    }
-    near(w.energy, energy, 1e-5);
-    assert.ok(w.impacts.length <= 16);
-    assert.equal(w.phase, 'running');
+test('linear drag and floor friction reduce speed; angular damping reduces spin', () => {
+  const c = config();
+  c.linearDamping = 0.2;
+  c.angularDamping = 0.7;
+  c.floorFriction = 0.1;
+  c.balls[0].spin = 3;
+  const w = new PhysicsWorld(c);
+  w.launch();
+  const initial = energy(w);
+  run(w, 0.1);
+  assert.ok(Math.hypot(w.discs[0].vx, w.discs[0].vy) < 200);
+  assert.ok(w.discs[0].omega < 3);
+  assert.ok(energy(w) < initial);
+});
+test('rest threshold sleeps slow bodies; a moving contact wakes the resting ball', () => {
+  const c = config();
+  c.floorFriction = 0.5;
+  c.balls.forEach((b) => {
+    b.speed = 0.1;
+    b.spin = 0;
   });
-
-test('pause freezes positions, counts and elapsed time; resume continues from the same state', () => {
-  const w = new PhysicsWorld();
-  w.launch([25, 205]);
-  advance(w, 2);
+  const w = headOn(c);
+  w.step();
+  assert.ok(w.discs.every((b) => b.sleeping));
+  Object.assign(w.discs[0], { x: 339, y: 360, vx: 200, vy: 0, sleeping: false });
+  Object.assign(w.discs[1], { x: 399, y: 360 });
+  w.step();
+  assert.equal(w.discs[1].sleeping, false);
+  assert.ok(w.discs[1].vx > 100);
+});
+test('numerical limits handle excessive internal velocity without wall tunneling', () => {
+  const w = headOn(),
+    b = w.discs[0];
+  Object.assign(b, { vx: 1e6, vy: 0, omega: 1000 });
+  w.step();
+  assert.ok(Math.hypot(b.vx, b.vy) <= MAX_SPEED + 1e-6);
+  assert.ok(b.omega <= 30);
+  assert.ok(b.x <= SIZE - EDGE - b.radius);
+});
+test('pause freezes all positions, counters and event state; resume continues', () => {
+  const w = headOn();
+  run(w, 0.2);
   w.togglePause();
   const before = JSON.stringify(w);
-  advance(w, 3);
+  run(w, 3);
   assert.equal(JSON.stringify(w), before);
   w.togglePause();
-  advance(w, 0.2);
-  assert.ok(w.time > 2.1);
-  assert.notEqual(JSON.stringify(w), before);
+  run(w, 0.2);
+  assert.ok(w.time > 0.3);
 });
-
-test('render cadence never changes physics: identical fixed-step states at 30, 60 and 144 Hz', () => {
+test('30, 60 and 144 Hz render deltas produce identical fixed-step body positions', () => {
   const results = [30, 60, 144].map((fps) => {
-    const w = new PhysicsWorld(),
-      runner = new FixedRunner();
-    w.launch([25, 205]);
-    for (let i = 0; i < fps * 6; i++) runner.advance(w, 1 / fps);
-    return w;
+    const w = new PhysicsWorld(config()),
+      r = new FixedRunner();
+    w.launch();
+    for (let i = 0; i < fps * 6; i++) r.advance(w, 1 / fps);
+    return w.discs;
   });
   assert.deepEqual(results[0], results[1]);
   assert.deepEqual(results[1], results[2]);
 });
-
-test('playback changes step count rather than the physical velocities and bounds background catch-up', () => {
+test('interpolation alpha stays in [0,1] and playback scales step count, not physics velocity', () => {
   for (const rate of [0.5, 1, 2]) {
-    const w = new PhysicsWorld(),
-      runner = new FixedRunner();
-    w.launch([25, 205]);
-    for (let i = 0; i < 60; i++) runner.advance(w, 1 / 60, rate);
+    const w = headOn(),
+      r = new FixedRunner();
+    for (let i = 0; i < 60; i++) {
+      r.advance(w, 1 / 60, rate);
+      assert.ok(r.alpha >= 0 && r.alpha < 1.00001);
+    }
     near(w.time, rate);
-    near(w.energy, INITIAL_SPEED ** 2);
+    near(Math.hypot(w.discs[0].vx, w.discs[0].vy), 200);
   }
-  const w = new PhysicsWorld(),
-    runner = new FixedRunner();
-  w.launch([25, 205]);
-  assert.equal(runner.advance(w, 100, 2), 12);
+});
+test('background catch-up, invalid deltas and paused accumulator are bounded', () => {
+  const w = headOn(),
+    r = new FixedRunner();
+  assert.equal(r.advance(w, 100, 2), 12);
   near(w.time, 0.1);
-  assert.equal(runner.advance(w, NaN), 0);
+  assert.equal(r.advance(w, NaN), 0);
   w.togglePause();
-  assert.equal(runner.advance(w, 1), 0);
+  assert.equal(r.advance(w, 1), 0);
 });
-
-test('initial-aim directions clamp non-finite input without introducing random forces', () => {
-  assert.deepEqual(direction(NaN), direction(0));
-  near(Math.hypot(...Object.values(direction(245))), INITIAL_SPEED);
-});
+for (const preset of ['balanced', 'ideal', 'pinball', 'calm'])
+  test(`eight-body five-minute soak / ${preset}: bounded finite discs, no sustained overlaps or energy growth, pooled impacts`, () => {
+    const c = defaultConfig();
+    setCount(c, 8);
+    applyPreset(c, preset);
+    if (preset === 'ideal')
+      c.balls.forEach((b, i) => {
+        b.radius = i % 2 ? 18 : 48;
+        b.density = i % 2 ? 0.4 : 5;
+        b.speed = i % 2 ? 650 : 400;
+      });
+    const w = new PhysicsWorld(cloneConfig(c));
+    w.launch();
+    let e = energy(w);
+    for (let n = 0; n < 300 / STEP; n++) {
+      w.step();
+      if (n % 120 === 0) {
+        const next = energy(w);
+        assert.ok(next <= e + 1e-4, `energy grew ${next - e}`);
+        e = next;
+        for (const b of w.discs) {
+          assert.ok([b.x, b.y, b.vx, b.vy, b.rotation, b.omega].every(Number.isFinite));
+          assert.ok(
+            b.x >= EDGE + b.radius - 1e-6 &&
+              b.x <= SIZE - EDGE - b.radius + 1e-6 &&
+              b.y >= EDGE + b.radius - 1e-6 &&
+              b.y <= SIZE - EDGE - b.radius + 1e-6,
+          );
+        }
+        for (let i = 0; i < 8; i++)
+          for (let j = i + 1; j < 8; j++) {
+            const a = w.discs[i],
+              b = w.discs[j];
+            assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > a.radius + b.radius - 0.1);
+          }
+      }
+    }
+    assert.equal(w.impacts.length, 64);
+    assert.ok(w.wallCount > 0);
+    assert.ok(w.contacts > 0);
+  });

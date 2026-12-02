@@ -1,41 +1,53 @@
-/** Tiny synthesized contact sound. No downloads, no music and no audio dependency. */
+import type { Preferences } from './roster';
+/** Original WebAudio synthesis only. Short-lived nodes disconnect after playback. */
 export class ContactAudio {
   private context: AudioContext | null = null;
   private last = -1;
-  enabled = false;
+  constructor(public prefs: Preferences) {}
   unlock() {
-    if (!this.enabled) return;
     try {
       this.context ??= new AudioContext();
       void this.context.resume().catch(() => {});
-    } catch {
-      /* Optional audio. */
-    }
+    } catch {}
   }
-  play(speed: number, ball: boolean) {
-    const ctx = this.context;
-    if (!this.enabled || !ctx || ctx.state !== 'running' || ctx.currentTime - this.last < 0.045)
-      return;
+  play(kind: 'ball' | 'wall' | 'exit' | 'start' | 'end' | 'ui', speed = 200) {
+    const ctx = this.context,
+      volume = kind === 'ui' ? this.prefs.uiVolume : this.prefs.effectsVolume;
+    if (this.prefs.muted || !ctx || ctx.state !== 'running' || volume <= 0) return;
+    if ((kind === 'ball' || kind === 'wall') && ctx.currentTime - this.last < 0.035) return;
     this.last = ctx.currentTime;
-    try {
-      const oscillator = ctx.createOscillator(),
-        gain = ctx.createGain(),
-        now = ctx.currentTime;
-      oscillator.type = 'sine';
-      oscillator.frequency.setValueAtTime(ball ? 210 : 420, now);
-      oscillator.frequency.exponentialRampToValueAtTime(ball ? 75 : 180, now + 0.09);
-      gain.gain.setValueAtTime(Math.min(0.08, speed / 9000), now);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
-      oscillator.connect(gain);
-      gain.connect(ctx.destination);
-      oscillator.start(now);
-      oscillator.stop(now + 0.11);
-      oscillator.onended = () => {
-        oscillator.disconnect();
-        gain.disconnect();
+    const now = ctx.currentTime,
+      o = ctx.createOscillator(),
+      g = ctx.createGain(),
+      frequencies = {
+        ball: speed > 380 ? 130 : 270,
+        wall: 440,
+        exit: 180,
+        start: 450,
+        end: 600,
+        ui: 800,
       };
-    } catch {
-      /* Audio failure must never interrupt physics. */
+    o.type = kind === 'wall' ? 'triangle' : 'sine';
+    o.frequency.setValueAtTime(frequencies[kind], now);
+    o.frequency.exponentialRampToValueAtTime(
+      kind === 'start' ? 880 : kind === 'end' ? 320 : kind === 'ui' ? 600 : 65,
+      now + 0.12,
+    );
+    g.gain.setValueAtTime(volume * (kind === 'ui' ? 0.05 : 0.1) * Math.min(1, speed / 350), now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(now);
+    o.stop(now + 0.18);
+    o.onended = () => {
+      o.disconnect();
+      g.disconnect();
+    };
+  }
+  dispose() {
+    if (this.context) {
+      void this.context.close().catch(() => {});
+      this.context = null;
     }
   }
 }
