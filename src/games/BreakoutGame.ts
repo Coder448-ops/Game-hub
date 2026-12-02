@@ -1,3 +1,4 @@
+import { serveVelocity, rallyGoal } from './breakout/rally';
 import type {
   Remnant,
   BloodSupply,
@@ -64,6 +65,11 @@ export class BreakoutGame {
   time = 0;
   phase: 'playing' | 'ended' = 'playing';
   launched = false;
+  serveAim = 0.4;
+  rally = 0;
+  rescueReady = false;
+  paddleReturns = 0;
+  rescues = 0;
   paddle = { x: 560, width: 125 };
   balls: Ball[] = [];
   bricks: Brick[] = [];
@@ -224,6 +230,7 @@ export class BreakoutGame {
   launch() {
     if (!this.launched) {
       this.launched = true;
+      if (this.balls[0]) Object.assign(this.balls[0], serveVelocity(this.serveAim));
       this.message = '';
     }
   }
@@ -374,10 +381,14 @@ export class BreakoutGame {
         this.newStage();
         this.stageLoop = start;
         this.loopUsed = true;
+        this.rally = 0;
+        this.rescueReady = false;
         this.message = 'RETURN BY DEATH · FIXED STAGE START · ARCADE RETRY USED';
         this.messageTime = 4;
         return;
       }
+      this.rally = 0;
+      this.rescueReady = false;
       this.lives--;
       this.bullets = [];
       this.techniqueShots = [];
@@ -460,6 +471,18 @@ export class BreakoutGame {
         b.vx = Math.sin(angle) * speed;
         b.vy = -Math.max(160, Math.cos(angle) * speed);
         b.y = rail - 9;
+        if (b.life < 0 && !b.origin) {
+          this.paddleReturns++;
+          if (!this.rescueReady) {
+            this.rally++;
+            if (this.rally >= rallyGoal) {
+              this.rally = rallyGoal;
+              this.rescueReady = true;
+              this.message = 'RALLY REWARD · ONE FLOOR RESCUE READY';
+              this.messageTime = 2;
+            }
+          }
+        }
         this.events.push({ type: 'paddle', x: b.x, y: b.y });
         this.fx('impact', b.x, b.y, 20, '#b5a4ff', 0.2);
       }
@@ -468,6 +491,16 @@ export class BreakoutGame {
         b.vy = -Math.abs(b.vy);
         this.statuses.barrier = Math.max(0, this.statuses.barrier - 2);
         this.fx('barrier', b.x, 600, 90, '#8fdcf4', 0.4);
+      }
+      if (b.y > 615 && this.rescueReady && b.life < 0 && !b.origin) {
+        this.rescueReady = false;
+        this.rally = 0;
+        this.rescues++;
+        b.y = 590;
+        b.vy = -Math.max(300, Math.abs(b.vy));
+        this.message = 'RALLY RESCUE · BACK IN PLAY';
+        this.messageTime = 2;
+        this.fx('barrier', b.x, 600, 60, '#67e8c4', 0.5);
       }
       for (const brick of this.bricks) {
         if (brick.hp <= 0) continue;

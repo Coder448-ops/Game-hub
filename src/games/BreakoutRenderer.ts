@@ -1,3 +1,4 @@
+import { serveVelocity } from './breakout/rally';
 import { predictLanding } from './breakout/prediction';
 import { MotionTrails, sparks } from '../engine/CanvasFX';
 import { saves } from '../platform/SaveStore';
@@ -65,6 +66,12 @@ export class BreakoutRenderer {
       if (b.kind === 'armored') {
         c.strokeStyle = '#b8d6ea88';
         c.strokeRect(b.x + 4, b.y + 4, b.w - 8, b.h - 8);
+      }
+      if (g.bricks.length <= 5) {
+        c.strokeStyle = '#ffe0a8';
+        c.lineWidth = 2;
+        c.strokeRect(b.x - 3, b.y - 3, b.w + 6, b.h + 6);
+        c.lineWidth = 1;
       }
       if (g.curseMarks[b.id])
         this.text('Ⅰ'.repeat(g.curseMarks[b.id]), b.x + b.w - 5, b.y + 17, 11, '#d8eff0', 'right');
@@ -237,6 +244,28 @@ export class BreakoutRenderer {
       if (namedDrops.includes(d)) this.text(a.name, d.x, d.y + 28, 10, color, 'center');
     }
     this.trails.prune(g.balls.map((b) => b.id));
+    if (!g.launched && g.balls[0]) {
+      const velocity = serveVelocity(g.serveAim),
+        ball = g.balls[0];
+      c.save();
+      c.strokeStyle = '#67e8c4';
+      c.lineWidth = 2;
+      c.setLineDash([5, 7]);
+      c.beginPath();
+      c.moveTo(ball.x, ball.y);
+      c.lineTo(ball.x + velocity.vx * 0.5, ball.y + velocity.vy * 0.5);
+      c.stroke();
+      c.restore();
+    }
+    if (g.rescueReady) {
+      c.strokeStyle = '#67e8c4';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(60, 612);
+      c.lineTo(1060, 612);
+      c.stroke();
+      this.text('RALLY RESCUE READY', 1060, 602, 9, '#67e8c4', 'right');
+    }
     for (const b of g.balls) {
       if (saves.data.settings.effects)
         this.trails.draw(
@@ -454,7 +483,7 @@ export class BreakoutRenderer {
       c.fillStyle = '#11101fe0';
       c.fillRect(300, 445, 520, 60);
       this.text(
-        `MOVE ${keyLabel(saves.data.settings.bindings[0].move.left)} / ${keyLabel(saves.data.settings.bindings[0].move.right)} OR POINTER · ${keyLabel(saves.data.settings.bindings[0].slots[0])} / CLICK TO SERVE`,
+        `MOVE ${keyLabel(saves.data.settings.bindings[0].move.left)} / ${keyLabel(saves.data.settings.bindings[0].move.right)} OR POINTER · SPACE / ${keyLabel(saves.data.settings.bindings[0].slots[0])} / CLICK TO SERVE`,
         560,
         481,
         14,

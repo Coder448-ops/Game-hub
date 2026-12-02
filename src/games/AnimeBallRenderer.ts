@@ -1,3 +1,4 @@
+import { MotionTrails } from '../engine/CanvasFX';
 import { abilityDatabase, characterById } from '../database/catalog';
 import { ballIdentityById } from '../database/ballRoster';
 import { saves } from '../platform/SaveStore';
@@ -6,6 +7,7 @@ import type { AnimeBallWorld, BallActor } from './AnimeBallWorld';
 /** Sphere-only renderer: a rotating clipped face texture and circular effects; no limb geometry. */
 export class AnimeBallRenderer {
   private ctx: CanvasRenderingContext2D;
+  private trails = new MotionTrails();
   private images = new Map<string, HTMLImageElement>();
   constructor(private canvas: HTMLCanvasElement) {
     canvas.width = 1120;
@@ -111,6 +113,19 @@ export class AnimeBallRenderer {
       c.beginPath();
       c.arc(shot.x, shot.y, shot.radius, 0, Math.PI * 2);
       c.fill();
+    }
+    if (saves.data.settings.effects) {
+      for (const f of w.fighters)
+        this.trails.draw(
+          c,
+          f.id,
+          f.body.position.x,
+          f.body.position.y,
+          w.time,
+          characterById[f.character].appearance.accent,
+          18,
+        );
+      this.trails.prune(w.fighters.map((f) => f.id));
     }
     for (const f of w.fighters) this.ball(f, w);
     for (const v of w.visuals) {
@@ -250,6 +265,10 @@ export class AnimeBallRenderer {
     c.fillRect(x, y, width, 9);
     c.fillStyle = characterById[f.character].appearance.accent;
     c.fillRect(x, y, (width * f.hp) / f.maxHp, 9);
+    c.fillStyle = '#ffffff10';
+    c.fillRect(x, y + 12, width, 3);
+    c.fillStyle = '#73cde8';
+    c.fillRect(x, y + 12, (width * f.energy) / 100, 3);
     c.textAlign = index ? 'right' : 'left';
     const labelX = index ? x + width : x;
     c.fillStyle = '#eef1ff';
@@ -261,6 +280,21 @@ export class AnimeBallRenderer {
       `${Math.ceil(f.hp)} / ${f.maxHp} HP   ·   ${f.casts} casts   ·   ${f.impacts} impacts`,
       labelX,
       65,
+    );
+    const labels: Record<string, string> = {
+      barrier: 'BARRIER',
+      instinct: 'INSTINCT',
+      stun: 'STUNNED',
+      slow: 'SLOWED',
+      boost: 'BOOST',
+    };
+    const active = Object.entries(f.statuses).filter(([key, time]) => labels[key] && time > 0);
+    c.fillStyle = active.some(([key]) => key === 'stun') ? '#f4a7c0' : '#86dfd4';
+    c.fillText(
+      active.map(([key, time]) => `${labels[key]} ${time.toFixed(1)}s`).join(' · ') ||
+        `${Math.floor(f.energy)} ENERGY`,
+      labelX,
+      84,
     );
   }
 }

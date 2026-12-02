@@ -1,3 +1,4 @@
+import { MatchJournal } from './MatchJournal';
 import type { AnimeBallWorld } from './AnimeBallWorld';
 import { FixedClock } from '../engine/FixedClock';
 import type { BreakoutGame } from './BreakoutGame';
@@ -21,6 +22,18 @@ export interface Callbacks {
 }
 export class GameSession {
   paused = false;
+  readonly journal = new MatchJournal();
+  private speed = 1;
+  private serveQueued = false;
+  get playbackRate() {
+    return this.speed;
+  }
+  setPlaybackRate(value: number) {
+    if ('fighters' in this.world && [0.5, 1, 2].includes(value)) this.speed = value;
+  }
+  serve() {
+    if (!this.paused && !this.finished && !('fighters' in this.world)) this.serveQueued = true;
+  }
   private frame = 0;
   private clock = new FixedClock();
   private queued = new Map<number, Set<number>>();
@@ -91,7 +104,7 @@ export class GameSession {
     if (this.stopped) return;
     const dt = this.previous ? Math.min(0.1, (now - this.previous) / 1000) : 1 / 60;
     this.previous = now;
-    const steps = this.paused || this.finished ? 0 : this.clock.advance(dt);
+    const steps = this.paused || this.finished ? 0 : this.clock.advance(dt * this.speed);
     for (let tick = 0; tick < steps && !this.finished; tick++) {
       const controls = new Map([
         [0, this.input.frame(0)],
@@ -100,8 +113,13 @@ export class GameSession {
       for (const [player, slots] of this.queued)
         for (const slot of slots) controls.get(player)!.slots[slot] = true;
       this.queued.clear();
+      if (this.serveQueued) {
+        controls.get(0)!.launch = true;
+        this.serveQueued = false;
+      }
       if ('fighters' in this.world) {
         this.world.update(this.clock.step, controls);
+        this.journal.record(this.world.time, this.world.events, this.world.fighters);
         for (const e of this.world.events) {
           if (e.type === 'cast') sound.play('cast', e.ability!.color);
           if (e.type === 'hit') sound.play('hit');
@@ -165,6 +183,7 @@ export class GameSession {
     this.paused = !this.paused;
     this.input.clear();
     this.queued.clear();
+    this.serveQueued = false;
     this.clock.reset();
     if (this.paused) void checkpoints.put(this.options.game.id, this.world);
     else this.input.focus();

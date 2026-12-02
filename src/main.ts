@@ -1,3 +1,4 @@
+import { mountMatchTools, updateMatchTools } from './ui/MatchTools';
 import { installLoadRecovery } from './platform/loadRecovery';
 import { franchiseCompletionReport } from './database/globalReport';
 import { globalRosterTarget, requiredFranchises } from './database/franchises';
@@ -448,7 +449,7 @@ function preflight() {
   };
   const isBall = g.id === 'anime-ball';
   openModal(
-    `<div class="preflight"><button class="modal-close icon-button" data-close aria-label="Close controls">${icon('close')}</button><span class="eyebrow">BEFORE YOU ENTER THE ARENA</span><h2>${isBall ? 'Ready. Roll. Battle.' : 'Know your moves.'}</h2><p>${isBall ? 'READY starts a 3-second countdown. Both character balls then act autonomously, rolling, bouncing, colliding and choosing equipped abilities. Keyboard, controller, pointer and HUD combat inputs do not control either ball. Esc pauses. A match ends at a K.O. or 120 seconds (remaining health percentage decides).' : 'Move with A / D, mouse or touch. Click or press 1 to serve. Your number keys activate collected global techniques. Each key is one press, one attempt; cooldowns and energy apply.'}</p>${isBall ? `<p class="editorial-note">Physics milestone: ${ballRoster.length} spherical identities admitted. The requested 5–10 per franchise is NOT complete. These are arcade adaptations, not canon power-scaling.</p>${selection.map((id) => `<h3>${characterById[id].name}</h3><p>${ballIdentityById[id].adaptation}</p>`).join('')}` : controlsMarkup()}<div class="preflight-actions"><button class="secondary" id="back-setup">Change matchup</button><button class="primary" id="start-match">${icon('play', 17)} ${isBall ? 'READY' : 'Enter the arena'}</button></div></div>`,
+    `<div class="preflight"><button class="modal-close icon-button" data-close aria-label="Close controls">${icon('close')}</button><span class="eyebrow">BEFORE YOU ENTER THE ARENA</span><h2>${isBall ? 'Ready. Roll. Battle.' : 'Know your moves.'}</h2><p>${isBall ? 'READY starts a 3-second countdown. Both character balls then act autonomously, rolling, bouncing, colliding and choosing equipped abilities. Keyboard, controller, pointer and HUD combat inputs do not control either ball. Esc pauses. A match ends at a K.O. or 120 seconds (remaining health percentage decides).' : 'Move with A / D, mouse or touch. Click or press 1 to serve. Use the angle slider before serving, or Space to serve. Your number keys activate your character’s owned techniques; catch crystals for foreign techniques. Each key is one press, one attempt; cooldowns and energy apply.'}</p>${isBall ? `<p class="editorial-note">Physics milestone: ${ballRoster.length} spherical identities admitted. The requested 5–10 per franchise is NOT complete. These are arcade adaptations, not canon power-scaling.</p>${selection.map((id) => `<h3>${characterById[id].name}</h3><p>${ballIdentityById[id].adaptation}</p>`).join('')}` : controlsMarkup()}<div class="preflight-actions"><button class="secondary" id="back-setup">Change matchup</button><button class="primary" id="start-match">${icon('play', 17)} ${isBall ? 'READY' : 'Enter the arena'}</button></div></div>`,
     'controls-modal',
   );
   document.querySelector('#back-setup')!.addEventListener('click', renderSetup);
@@ -468,7 +469,7 @@ function controlsMarkup() {
     )
     .join(
       '',
-    )}</div><p class="control-extra"><strong>Double-tap a direction:</strong> dodge · <strong>Neutral stance:</strong> reduced incoming damage · <strong>Esc:</strong> pause<br/><strong>Controllers:</strong> left stick + A / X / Y / B / LB / RB / LT / RT for slots 1–8. P2 has seven keyboard slots.</p>`;
+    )}</div><p class="control-extra"><strong>Breakout:</strong> left / right moves the paddle; aim slider sets the next serve · <strong>Space / click:</strong> serve · <strong>Esc:</strong> pause<br/><strong>Controllers:</strong> left stick + A / X / Y / B / LB / RB / LT / RT for slots 1–8. P2 has seven keyboard slots.</p>`;
 }
 function showControls() {
   openModal(
@@ -492,7 +493,7 @@ async function startGame(options: SessionOptions, snapshot?: Record<string, unkn
   try {
     const { GameSession } = await import('./games/GameSession');
     document.querySelector('#modal-root')!.innerHTML =
-      `<div class="game-screen"><header class="game-top"><button class="text-button" id="game-exit">${icon('arrow', 15)} Back to hub</button><div><strong>${options.game.name}</strong><span>${options.game.id === 'anime-breakout' ? 'SOLO · GLOBAL DROP POOL' : `AUTONOMOUS · ${options.match.difficulty.toUpperCase()} AI`}</span></div><div><button class="icon-button" id="game-fullscreen" aria-label="Fullscreen">${icon('external', 17)}</button><button class="secondary small" id="game-pause">${icon('pause', 14)} Pause <kbd>Esc</kbd></button></div></header><div class="canvas-wrap"><canvas id="game-canvas" aria-label="${options.game.name} gameplay arena"></canvas><div id="game-overlay"></div><div id="game-notice" role="status"></div></div><div class="ability-hud" id="ability-hud"></div><div class="game-bottom"><span>${icon('shield', 14)} No network gameplay · local saves</span><span>Named techniques · balanced game adaptations</span><button class="text-button" id="match-controls">Controls ${icon('controller', 14)}</button></div></div>`;
+      `<div class="game-screen"><header class="game-top"><button class="text-button" id="game-exit">${icon('arrow', 15)} Back to hub</button><div><strong>${options.game.name}</strong><span>${options.game.id === 'anime-breakout' ? 'SOLO · GLOBAL DROP POOL' : `AUTONOMOUS · ${options.match.difficulty.toUpperCase()} AI`}</span></div><div><button class="icon-button" id="game-fullscreen" aria-label="Fullscreen">${icon('external', 17)}</button><button class="secondary small" id="game-pause">${icon('pause', 14)} Pause <kbd>Esc</kbd></button></div></header><div class="canvas-wrap"><canvas id="game-canvas" aria-label="${options.game.name} gameplay arena"></canvas><div id="game-overlay"></div><div id="game-notice" role="status"></div></div><div class="ability-hud" id="ability-hud"></div><section id="match-tools" aria-label="Match tools"></section><div class="game-bottom"><span>${icon('shield', 14)} No network gameplay · local saves</span><span>Named techniques · balanced game adaptations</span><button class="text-button" id="match-controls">Controls ${icon('controller', 14)}</button></div></div>`;
     document.body.classList.add('modal-open', 'in-game');
     const s = await GameSession.create(
       document.querySelector('#game-canvas')!,
@@ -507,6 +508,7 @@ async function startGame(options: SessionOptions, snapshot?: Record<string, unkn
     );
     session = s;
     currentOptions = options;
+    mountMatchTools(s);
     saves.play(options.game.id);
     document.querySelector('#game-pause')!.addEventListener('click', () => session?.toggle());
     document.querySelector('#game-exit')!.addEventListener('click', () => {
@@ -545,6 +547,7 @@ async function startGame(options: SessionOptions, snapshot?: Record<string, unkn
 }
 function updateHud() {
   if (!session) return;
+  updateMatchTools(session);
   const root = document.querySelector<HTMLElement>('#ability-hud');
   if (!root) return;
   const w = session.world;
@@ -601,7 +604,7 @@ function clearOverlay() {
 }
 function pauseOverlay(controls = false) {
   document.querySelector('#game-overlay')!.innerHTML =
-    `<div class="game-dialog"><span class="eyebrow">YOUR MATCH IS RIGHT HERE</span><h2>${controls ? 'Know your moves.' : 'Battle paused.'}</h2><p>Take your time. Nothing moves while paused.</p>${session?.options.game.id === 'anime-ball' ? '<p>Both balls are AI-controlled. Esc pauses / resumes. Movement and combat controls are disabled.</p>' : controls ? controlsMarkup() : `<div class="pause-summary">${icon('controller', 28)}<div><strong>One press. One technique.</strong><span>Double-tap movement to dodge. Esc to resume.</span></div></div>`}<label class="volume-row">${icon('volume', 17)}<input id="match-volume" type="range" min="0" max="100" value="${saves.data.settings.volume}" aria-label="Match sound volume"/><span>${saves.data.settings.volume}%</span></label><button class="primary" id="resume-match">${icon('play', 16)} Resume match</button><div class="dialog-row"><button class="secondary" id="restart-match">${icon('refresh', 15)} Restart</button><button class="secondary" id="leave-match">Exit to hub</button></div></div>`;
+    `<div class="game-dialog"><span class="eyebrow">YOUR MATCH IS RIGHT HERE</span><h2>${controls ? 'Know your moves.' : 'Battle paused.'}</h2><p>Take your time. Nothing moves while paused.</p>${session?.options.game.id === 'anime-ball' ? '<p>Both balls are AI-controlled. Esc pauses / resumes. Movement and combat controls are disabled.</p>' : controls ? controlsMarkup() : `<div class="pause-summary">${icon('controller', 28)}<div><strong>One press. One technique.</strong><span>Aim your serve. Build a rally for a floor rescue. Esc to resume.</span></div></div>`}<label class="volume-row">${icon('volume', 17)}<input id="match-volume" type="range" min="0" max="100" value="${saves.data.settings.volume}" aria-label="Match sound volume"/><span>${saves.data.settings.volume}%</span></label><button class="primary" id="resume-match">${icon('play', 16)} Resume match</button><div class="dialog-row"><button class="secondary" id="restart-match">${icon('refresh', 15)} Restart</button><button class="secondary" id="leave-match">Exit to hub</button></div></div>`;
   document.querySelector('#resume-match')!.addEventListener('click', () => session?.toggle());
   document.querySelector('#restart-match')!.addEventListener('click', restart);
   document.querySelector('#leave-match')!.addEventListener('click', confirmExit);
@@ -647,9 +650,12 @@ function endOverlay(won: boolean, title: string) {
       'fighters' in w
         ? `<p class="match-detail-stats">${w.fighters
             .slice(0, 2)
-            .map((f) => `${f.name}: ${f.casts} techniques · ${f.impacts} collisions`)
+            .map(
+              (f) =>
+                `${f.name}: ${f.casts} techniques · ${f.impacts} collisions · ${Math.round(session!.journal.damageTaken.get(f.id) ?? 0)} damage taken this visit`,
+            )
             .join('<br/>')}</p>`
-        : `<p class="match-detail-stats">${w.destroyed} bricks destroyed · best chain ${w.bestCombo}</p>`
+        : `<p class="match-detail-stats">${w.destroyed} bricks destroyed · best chain ${w.bestCombo}<br/>${w.paddleReturns} paddle returns · ${w.rescues} rally rescues</p>`
     }<span class="save-notice">${icon('check', 13)} ${saves.available ? 'Record saved on this device' : 'Storage unavailable; record is temporary'}</span><button class="primary" id="rematch">${icon('refresh', 16)} Run it back</button><div class="dialog-row"><button class="secondary" id="new-matchup">Change matchup</button><button class="secondary" id="end-exit">Back to hub</button></div></div>`;
   document.querySelector('#rematch')!.addEventListener('click', restart);
   document.querySelector('#new-matchup')!.addEventListener('click', () => {

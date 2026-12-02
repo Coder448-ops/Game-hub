@@ -18,10 +18,27 @@ import { spawnSync } from 'node:child_process';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workspace = mkdtempSync(join(tmpdir(), 'nexus-gameplay-mutations-'));
 const target = 'src/games/BreakoutGame.ts';
-const tests = ['breakout', 'jjk-content', 'solo-content', 'rezero-content', 'chainsaw-content'].map(
-  (name) => `tests/${name}.test.ts`,
-);
+const tests = [
+  'breakout',
+  'jjk-content',
+  'solo-content',
+  'rezero-content',
+  'chainsaw-content',
+  'rally',
+].map((name) => `tests/${name}.test.ts`);
 const mutations = [
+  ['ignored serve angle', 'serveVelocity(this.serveAim)', 'serveVelocity(0.4)'],
+  ['free first-return rescue', 'if (this.rally >= rallyGoal) {', 'if (this.rally >= 1) {'],
+  [
+    'temporary companions farm rally rewards',
+    'if (b.life < 0 && !b.origin) {',
+    'if (b.life !== 0) {',
+  ],
+  [
+    'missing floor rescue',
+    'if (b.y > 615 && this.rescueReady && b.life < 0 && !b.origin) {',
+    'if (b.y > 5000 && this.rescueReady && b.life < 0 && !b.origin) {',
+  ],
   ['free owned casts', 'this.energy -= a.cost;', 'this.energy -= 0;'],
   ['no cooldown', 'this.cooldowns[slot] = a.cooldown;', 'this.cooldowns[slot] = 0;'],
   ['no block damage', 'brick.hp -= damage;', 'brick.hp -= 0;'],

@@ -1,5 +1,18 @@
 # Current test report — 2026-12-01
 
+## Arcade-feel upgrade — latest working-branch validation
+
+- **691 unit tests passed**, production build passed (50 modules, 28 precached files, `5fa0cb872364`), **38 production-browser tests passed** in Linux Chromium with CI settings and no retries.
+- New Breakout behavior: constant-speed aimed serves with a visible trajectory guide, dedicated Serve/Space controls, and a five-primary-return rally reward that saves one otherwise-missed ball. Companions cannot charge or consume the reward; the reserve does not stack or waste itself while an existing barrier saves the ball. Returns/rescues appear in run results. Old checkpoints migrate with safe defaults; malformed reward/aim/counter state is rejected.
+- New Anime Ball presentation: 0.5×/1×/2× spectator pacing through the existing bounded fixed-step scheduler, a six-event actual cast/damage log, motion trails, energy bars and active status timers. Manual combat remains disabled. Physics/AI source was not changed. A complete seeded observed/control match test compares full serialized outcomes to verify the journal has no simulation side effects.
+- Four new production-browser cases verify actual leftward serves and guide pixels, Space serving with no technique expenditure, earned-rescue UI and real bounce/life effects, playback pacing and actual damage entries, and mobile controls/viewport placement. Test geometry for the near-earned rescue is supplied through the normal validated checkpoint/resume path, not by pre-applying the reward.
+- Desktop and 390px mobile viewport screenshots were inspected. The open journal is now an anchored overlay instead of growing the page and pushing the header above the viewport. Mobile controls sit next to the arena rather than across large auto margins. This is a layout observation, not physical-device or FPS certification.
+- Gameplay mutation checks now detect **11 selected defects** (417-test passing baseline), adding ignored serve aim, premature rescue, companion reward farming and missing rescue. The two existing real-pixel visual mutations also remain detected.
+- An initial compile run caught a test fixture typed as an array instead of the required character tuple. It was fixed before the successful final production build; final browser validation was rerun against the rebuilt output.
+- This is a concrete gameplay/presentation improvement, not a measurable “100×” claim, full roster/portrait completion, or Windows/physical-controller certification. Battle history and its damage totals are presentation-only for the current visit; they are not historical checkpoint statistics. Playback can slow below the requested rate when the scheduler bounds catch-up work on slow devices.
+
+The earlier sections below describe previous passes and historical counts.
+
 ## Gameplay test-quality correction (working branch; not deployed)
 
 No literal `expect(true).toBe(true)` or equivalent searched constant assertions were found in the owned test sources. That did **not** establish meaningful coverage: the generated combat/Breakout checks accepted unrelated state changes, and some browser casts mainly checked saved metadata. Those assertions have been replaced or strengthened rather than described as already adequate.

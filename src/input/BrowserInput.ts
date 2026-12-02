@@ -22,6 +22,11 @@ export class BrowserInput {
         return;
       }
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+      if (pointerPaddle && e.code === 'Space') {
+        e.preventDefault();
+        if (!e.repeat) this.pointerPress = true;
+        return;
+      }
       if (e.ctrlKey || e.altKey || e.metaKey || this.isGameKey(e.code)) e.preventDefault();
       this.state.keyDown(e.code, performance.now() / 1000);
     };
@@ -43,6 +48,7 @@ export class BrowserInput {
       if (pointerPaddle) {
         point(e);
         this.pointerPress = true;
+        if (e.pointerType !== 'mouse') canvas.setPointerCapture?.(e.pointerId);
       }
     };
     canvas.style.touchAction = pointerPaddle ? 'none' : 'auto';

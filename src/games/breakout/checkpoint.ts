@@ -138,6 +138,11 @@ export function parseBreakoutCheckpoint(input: unknown, character: string) {
     return null;
   // New mechanics are optional when loading checkpoints from the preceding build.
   const extra = {
+    serveAim: input.serveAim ?? 0.4,
+    rally: input.rally ?? 0,
+    rescueReady: input.rescueReady ?? false,
+    paddleReturns: input.paddleReturns ?? 0,
+    rescues: input.rescues ?? 0,
     delayedImpacts: input.delayedImpacts ?? [],
     remnants: input.remnants ?? [],
     bloodSupplies: input.bloodSupplies ?? [],
@@ -151,6 +156,15 @@ export function parseBreakoutCheckpoint(input: unknown, character: string) {
     stageLoop: input.stageLoop ?? null,
     loopUsed: input.loopUsed ?? false,
   };
+  if (
+    !n(extra.serveAim, -1, 1) ||
+    !integer(extra.rally, 0, 5) ||
+    typeof extra.rescueReady !== 'boolean' ||
+    !integer(extra.paddleReturns) ||
+    !integer(extra.rescues) ||
+    extra.rescueReady !== (extra.rally === 5)
+  )
+    return null;
   if (
     !rows(
       extra.delayedImpacts,

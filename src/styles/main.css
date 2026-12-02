@@ -5005,3 +5005,198 @@ canvas {
 .global-research a {
   color: #c8b5ff;
 }
+
+/* In-match tools: real controls and readable feedback, not combat inputs for AI. */
+#match-tools {
+  width: 100%;
+  max-width: 1120px;
+  flex-shrink: 0;
+  margin: 12px auto 0;
+}
+.spectator-tools,
+.breakout-tools {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 18px;
+  border: 1px solid #7f91bd35;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #182236, #17192d);
+  color: #e2e9fa;
+}
+.tool-eyebrow {
+  display: block;
+  color: #9badd0;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  margin-bottom: 5px;
+}
+.spectator-tools strong {
+  font-size: 13px;
+}
+.playback-controls {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.playback-controls button {
+  border: 1px solid #7486af40;
+  border-radius: 6px;
+  background: #0e1527;
+  color: #aebbd7;
+  padding: 8px 12px;
+  min-width: 44px;
+  min-height: 36px;
+}
+.playback-controls button[aria-pressed='true'] {
+  background: #a9c5ff;
+  color: #101b31;
+  border-color: #c3d6ff;
+}
+.battle-journal {
+  position: relative;
+  font-size: 12px;
+}
+.battle-journal summary {
+  cursor: pointer;
+  padding: 10px;
+  border-radius: 6px;
+  background: #ffffff08;
+}
+.battle-journal summary span {
+  margin-left: 5px;
+  color: #8edbd4;
+}
+.battle-journal ol {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+  max-width: 440px;
+}
+.battle-journal li {
+  display: flex;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid #ffffff0b;
+  font-size: 11px;
+  color: #c7d7f0;
+}
+.battle-journal li.hit {
+  color: #ffb2c4;
+}
+.battle-journal time {
+  font-variant-numeric: tabular-nums;
+  color: #8293b4;
+}
+.battle-journal p {
+  font-size: 10px;
+  color: #8293b4;
+}
+.serve-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+}
+.serve-controls label {
+  font-size: 11px;
+  min-width: 120px;
+}
+.serve-controls input {
+  width: 110px;
+  min-width: 60px;
+  accent-color: #67e8c4;
+}
+.serve-controls button {
+  white-space: nowrap;
+}
+.serve-controls button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.rally-meter {
+  max-width: 320px;
+  flex: 1;
+}
+.rally-meter strong {
+  font-size: 12px;
+  color: #67e8c4;
+}
+.rally-meter progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  margin: 7px 0;
+  accent-color: #67e8c4;
+}
+.rally-meter small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #a3b1cb;
+}
+@media (max-width: 700px) {
+  .spectator-tools,
+  .breakout-tools {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px;
+  }
+  .serve-controls {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .serve-controls label {
+    min-width: 100px;
+  }
+  .serve-controls input {
+    flex: 1;
+  }
+  .rally-meter {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .battle-journal {
+    width: 100%;
+  }
+  .battle-journal ol {
+    max-width: none;
+  }
+}
+/* Keep the arena header reachable even on short screens; logs must not push
+   the canvas above the viewport when a spectator opens the event history. */
+.game-screen {
+  justify-content: flex-start;
+  padding-top: 6px;
+  padding-bottom: 10px;
+}
+.canvas-wrap {
+  max-width: min(1280px, calc((100dvh - 320px) * 1.723));
+}
+.journal-panel {
+  position: absolute;
+  right: 0;
+  bottom: 44px;
+  z-index: 4;
+  width: min(420px, 80vw);
+  padding: 14px;
+  border: 1px solid #6d83ad60;
+  border-radius: 10px;
+  background: #101a2bf5;
+  box-shadow: 0 16px 60px #0009;
+}
+@media (max-width: 700px) {
+  .canvas-wrap {
+    max-width: 100%;
+    margin: 12px 0;
+  }
+  .game-screen {
+    padding-top: 0;
+  }
+  .journal-panel {
+    bottom: 45px;
+    left: 0;
+    right: auto;
+    max-width: 100%;
+  }
+}
