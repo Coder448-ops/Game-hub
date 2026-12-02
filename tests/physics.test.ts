@@ -55,8 +55,8 @@ test('ready state frozen; launch locks and emits independent physical velocity f
 });
 test('equal-mass, perfectly elastic head-on contact exchanges velocity and counts once', () => {
   const w = headOn();
-  run(w, 0.1);
   const e = energy(w);
+  run(w, 0.1);
   assert.equal(w.contacts, 1);
   near(w.discs[0].vx, -200);
   near(w.discs[1].vx, 200);

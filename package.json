@@ -10,11 +10,12 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "tsx --test tests/*.test.ts",
     "test:e2e": "playwright test",
-    "format": "prettier --write src tests scripts docs *.ts *.json .github",
-    "format:check": "prettier --check src tests scripts docs *.ts *.json .github",
+    "format": "prettier --write src tests scripts electron docs *.ts *.json .github",
+    "format:check": "prettier --check src tests scripts electron docs *.ts *.json .github",
     "desktop": "npm run build && electron electron/main.cjs",
     "package:windows": "npm run build && node scripts/package-windows.mjs",
-    "test:windows": "node scripts/test-windows.mjs"
+    "test:windows": "node scripts/test-windows.mjs",
+    "measure:browser": "node scripts/measure-browser.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

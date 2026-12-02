@@ -102,6 +102,11 @@ export function loadPreferences(): Preferences {
       for (const k of ['effectsVolume', 'uiVolume'] as const)
         if (typeof v[k] === 'number' && Number.isFinite(v[k]))
           p[k] = Math.max(0, Math.min(1, v[k]));
+    } else {
+      // Preserve optional sound/trail choices from the preceding physics-only version.
+      const previous = JSON.parse(localStorage.getItem('anime-ball-physics-v1') ?? 'null');
+      if (typeof previous?.sound === 'boolean') p.muted = !previous.sound;
+      if (typeof previous?.trails === 'boolean') p.trails = previous.trails;
     }
   } catch {}
   return p;

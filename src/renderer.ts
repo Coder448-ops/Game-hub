@@ -205,6 +205,19 @@ export class ArenaRenderer {
         c.fill();
       }
     c.globalAlpha = 1;
+    if (!reduced)
+      for (const hit of world.impacts) {
+        const age = world.time - hit.time;
+        if (hit.serial === 0 || age < 0 || age > 0.23) continue;
+        c.globalAlpha = (1 - age / 0.23) * 0.65;
+        c.strokeStyle =
+          hit.kind === 'ball' ? '#eee2ff' : hit.kind === 'exit' ? '#ff92b9' : '#abecff';
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.arc(hit.x, hit.y, 6 + age * 100, 0, Math.PI * 2);
+        c.stroke();
+      }
+    c.globalAlpha = 1;
     const mix = moving ? Math.max(0, Math.min(1, alpha)) : 1;
     for (const b of world.discs) {
       if (!b.active) continue;

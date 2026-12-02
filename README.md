@@ -32,6 +32,8 @@ npm run build
 npx playwright install --with-deps chromium
 npm run test:e2e
 npm run format:check
+# With the production preview running on 4190:
+npm run measure:browser
 ```
 
 Vite binds to `0.0.0.0` and accepts Arena preview hosts. There is no backend, external runtime API, account or matchmaking service. Art, fonts and sound synthesis are local. The production service worker supports offline reload after a complete first visit. `BROWSER_PATH` optionally specifies a preinstalled Chromium executable.
@@ -62,7 +64,7 @@ Collision detection is all-pairs: at the supported maximum of eight balls, only 
 
 ## Integration scope
 
-The starting branch already contained only the earlier standalone two-ball rebuild. No other 14 games or shared hub systems were present. This change does not claim to preserve/test absent games and does not restore unrelated historical code. Existing optional browser preference data is not deleted.
+The starting branch already contained only the earlier standalone two-ball rebuild. No other 14 games or shared hub systems were present. This change does not claim to preserve/test absent games and does not restore unrelated historical code. Existing optional browser preference data is not deleted; the preceding physics-only sound/trail preferences are migrated when no newer settings exist.
 
 ## Original assets and reference
 

@@ -115,3 +115,16 @@ test('presets configure physical losses and velocities without adding forces', (
   assert.ok(c.balls.every((b) => b.speed === 160));
   assert.ok(c.linearDamping > 0);
 });
+
+test('preceding physics-only sound/trail choices migrate without overwriting newer volume settings', (t) => {
+  const s = mockStorage(t);
+  s.set('anime-ball-physics-v1', JSON.stringify({ sound: false, trails: false }));
+  assert.equal(loadPreferences().muted, true);
+  assert.equal(loadPreferences().trails, false);
+  const p = defaultPreferences();
+  p.muted = false;
+  p.effectsVolume = 0.7;
+  savePreferences(p);
+  assert.deepEqual(loadPreferences(), p);
+  assert.ok(s.has('anime-ball-physics-v1'));
+});
