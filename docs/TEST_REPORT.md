@@ -33,6 +33,8 @@ Production screenshots inspected for main menu, arena setup and 390px layout. Th
 
 The first browser pass found a 10px horizontal header overflow at 390px. Header sizing/gaps were corrected; the full browser suite then passed, including real touch setup and timed results.
 
+A desktop-navigation audit also caught the home logo using a relative directory link, incompatible with the desktop shell’s navigation restrictions. Home now uses in-app routing without a reload, preserving the experiment setup. Browser and packaged-Windows tests include this navigation.
+
 ## Remaining limits
 
 - This is a discrete circle solver with bounded position correction, not continuous-time rigid-body simulation. The supported size/speed bounds prevent crossing a full circle in a step. Dense contacts use six position-only iterations.

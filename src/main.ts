@@ -270,6 +270,12 @@ function download(name: string, value: unknown) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 root.addEventListener('click', (event) => {
+  if ((event.target as Element).closest('a.brand')) {
+    event.preventDefault();
+    session = null;
+    show('menu');
+    return;
+  }
   const button = (event.target as Element).closest<HTMLButtonElement>('button');
   if (!button || button.disabled) return;
   audio.unlock();

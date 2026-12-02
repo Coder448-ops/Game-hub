@@ -15,6 +15,9 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   await expect(page.locator('h1')).toHaveText('Set it in motion.');
   await page.getByRole('button', { name: 'The lab', exact: true }).click();
+  await page.getByRole('link', { name: 'Anime Ball home' }).click();
+  await expect(page.locator('h1')).toHaveText('Set it in motion.');
+  await page.getByRole('button', { name: 'The lab', exact: true }).click();
   await page.locator('[data-config="count"]').selectOption('8');
   await page.locator('[data-config="mode"]').selectOption('time');
   await page.locator('[data-property="duration"]').fill('3');

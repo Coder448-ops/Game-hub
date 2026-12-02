@@ -51,6 +51,10 @@ test('main menu, collection, setup and physics screens navigate with six detaile
   await expect(page.locator('[data-property="density"]')).toHaveValue('2.3');
   await page.getByRole('button', { name: 'Back to arena setup' }).click();
   await expect(page.locator('#start')).toBeEnabled();
+  await page.getByRole('link', { name: 'Anime Ball home' }).click();
+  await expect(page.locator('h1')).toHaveText('Set it in motion.');
+  await page.getByRole('button', { name: 'The lab', exact: true }).click();
+  await expect(page.locator('.selected-name')).toContainText('Midnight Echo');
 });
 
 test('overlaps/out-of-bounds block Start, auto-arrange repairs setup, and eight balls can be selected', async ({
